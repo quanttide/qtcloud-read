@@ -1,0 +1,8 @@
+/bin/
+/data/
+/server
+*.test
+*.out
+.env
+.idea/
+.vscode/
