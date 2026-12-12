@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## v0.1.0-beta.3
+
+- 记录的分类字段与键路径从 `product` 改成 `category`（请求体 `category`、对象键 `records/<category>/…`、列表查询参数 `category`）。破坏点：旧客户端发的 `product` 会被拒（`invalid_category`），需同步升级。
+
 ## v0.1.0-beta.2
 
 - `POST /records` 接身份云：带 Bearer（access token 或 PAT）回查 `/userinfo`，身份不明一律不写。撤销、过期给专门错误码，身份云故障 502 且不放行。

@@ -10,7 +10,7 @@
 | GET | `/criteria` | 有哪几层：`frame`、`stops`、`terms` | 否 |
 | GET | `/criteria/{layer}` | 一层判据正文（`layer`、`prompt`） | 否 |
 | POST | `/records` | 存一次读取结果，同一输入给同一个 `id` | 身份云 PAT |
-| GET | `/records?product=` | 按产品列已存的记录键 | 否 |
+| GET | `/records?category=` | 按分类列已存的记录键 | 否 |
 
 判据放在服务端的理由：改一句判据要立刻生效，不该要求每个用的人重装 CLI。
 
@@ -20,10 +20,10 @@
 
 ```
 criteria/<layer>.md                        判据正文，整体覆盖
-records/<product>/<yyyy-mm-dd>/<id>.json   一次读取的三节输出
+records/<category>/<yyyy-mm-dd>/<id>.json  一次读取的三节输出
 ```
 
-- `id` 是 `product + source` 的 sha256 前 12 位：同一份文档重复上报落到同一个对象，不必查重。
+- `id` 是 `category + source` 的 sha256 前 12 位：同一份文档重复上报落到同一个对象，不必查重。
 - 判据只在首次启动、对象不存在时由内置初值写入；之后以桶里的对象为准。
 - 桶内全私有，对外只经上面几个接口。
 - 进程内不落文件：开关机不带走数据，本地调试也要配桶。

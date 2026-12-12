@@ -18,7 +18,7 @@ cargo install --path src/cli
 ```bash
 qtcloud-read docs/index.md
 qtcloud-read docs/index.md --record                            # 顺带记到数据面，归 default
-qtcloud-read docs/index.md --record --product quanttide-auth-toolkit
+qtcloud-read docs/index.md --record --category quanttide-auth-toolkit
 ```
 
 输出三节。
@@ -33,7 +33,7 @@ qtcloud-read docs/index.md --record --product quanttide-auth-toolkit
 
 ## 上报
 
-`--record` 才记，默认只打印：`--record` 是动作，`--product` 是数据。记下来的落在 `records/<product>/<日期>/<id>.json`，没给产品名归 `default`。令牌从身份云的共享凭据文件里按地址取（`~/.config/quanttide/credentials.json`，`QTCLOUD_CREDENTIALS` 可改）；说了 `--record` 却没登录会直接报错，不静默跳过。登录走 `qtcloud-auth login`。
+`--record` 才记，默认只打印：`--record` 是动作，`--category` 是数据。记下来的落在 `records/<category>/<日期>/<id>.json`，没给产品名归 `default`。令牌从身份云的共享凭据文件里按地址取（`~/.config/quanttide/credentials.json`，`QTCLOUD_CREDENTIALS` 可改）；说了 `--record` 却没登录会直接报错，不静默跳过。登录走 `qtcloud-auth login`。
 
 数据面地址用 `QTCLOUD_READ_PROVIDER_URL` 改，令牌归属的身份云地址用 `QTCLOUD_READ_AUTH_URL` 改。
 

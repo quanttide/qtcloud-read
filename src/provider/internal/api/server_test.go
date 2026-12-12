@@ -88,7 +88,7 @@ func TestGetCriteriaUnknownLayer(t *testing.T) {
 
 func TestCreateRecordIsIdempotentOnSameInput(t *testing.T) {
 	server := newServer(t)
-	body := `{"product":"quanttide-auth","source":"docs/index.md","frame":{"判定":"站得对"},"stops":{"读者":"顾问"},"terms":{}}`
+	body := `{"category":"quanttide-auth","source":"docs/index.md","frame":{"判定":"站得对"},"stops":{"读者":"顾问"},"terms":{}}`
 
 	var ids []string
 	for range 2 {
@@ -113,7 +113,7 @@ func TestCreateRecordIsIdempotentOnSameInput(t *testing.T) {
 }
 
 func TestCreateRecordRequiresToken(t *testing.T) {
-	body := `{"product":"quanttide-auth","source":"docs/index.md"}`
+	body := `{"category":"quanttide-auth","source":"docs/index.md"}`
 	recorder := httptest.NewRecorder()
 	newServer(t).Router().ServeHTTP(recorder, httptest.NewRequest(http.MethodPost, "/records", strings.NewReader(body)))
 
@@ -134,7 +134,7 @@ func TestCreateRecordRequiresToken(t *testing.T) {
 }
 
 func TestCreateRecordRejectsBadProduct(t *testing.T) {
-	body := `{"product":"../etc","source":"docs/index.md"}`
+	body := `{"category":"../etc","source":"docs/index.md"}`
 	recorder := httptest.NewRecorder()
 	request := httptest.NewRequest(http.MethodPost, "/records", strings.NewReader(body))
 	request.Header.Set("Authorization", "Bearer test")

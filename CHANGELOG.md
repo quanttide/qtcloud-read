@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## v0.1.0-beta.4
+
+- `--product` 改名 `--category`（环境变量 `QTCLOUD_READ_CATEGORY`），与数据面的字段、对象键、查询参数一致。
+
 ## v0.1.0-beta.3
 
 - 拆开「记不记」与「记到哪」：`--record` 是动作，`--product` 只是数据。上一版用 `--product` 是否存在来决定要不要写远端，等于让名词参数开关动作——忘了给就静默不记，只想分组却发出了请求。

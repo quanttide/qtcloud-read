@@ -55,7 +55,7 @@ fn payload_carries_product_source_and_three_sections() {
 
     let body = upload::payload("quanttide-auth", "docs/index.md", &frame, &stops, &terms);
 
-    assert_eq!(body["product"], "quanttide-auth");
+    assert_eq!(body["category"], "quanttide-auth");
     assert_eq!(body["source"], "docs/index.md");
     // 字段名跟判据里约定的 JSON 一致：中文键，别处照这个读
     assert_eq!(body["frame"]["判定"], "站得对");
@@ -64,8 +64,8 @@ fn payload_carries_product_source_and_three_sections() {
 }
 
 #[test]
-fn product_defaults_to_default_when_not_given() {
-    assert_eq!(upload::product(None), "default");
-    assert_eq!(upload::product(Some("  ")), "default");
-    assert_eq!(upload::product(Some("quanttide-auth")), "quanttide-auth");
+fn category_defaults_to_default_when_not_given() {
+    assert_eq!(upload::category(None), "default");
+    assert_eq!(upload::category(Some("  ")), "default");
+    assert_eq!(upload::category(Some("quanttide-auth")), "quanttide-auth");
 }

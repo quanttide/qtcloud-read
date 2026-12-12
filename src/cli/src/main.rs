@@ -17,9 +17,9 @@ struct Cli {
     #[arg(long)]
     record: bool,
 
-    /// 记到哪个产品下，不给归 default
-    #[arg(long, env = "QTCLOUD_READ_PRODUCT")]
-    product: Option<String>,
+    /// 记到哪个分类下，不给归 default
+    #[arg(long, env = "QTCLOUD_READ_CATEGORY")]
+    category: Option<String>,
 }
 
 fn main() {
@@ -71,9 +71,9 @@ fn record_result(
             "没找到 {issuer} 的令牌，先跑 qtcloud-auth login"
         )));
     };
-    let product = upload::product(cli.product.as_deref());
-    let body = upload::payload(&product, &cli.path, frame, stops, terms);
+    let category = upload::category(cli.category.as_deref());
+    let body = upload::payload(&category, &cli.path, frame, stops, terms);
     let id = upload::send(&upload::provider_url(), &token, &body)?;
-    eprintln!("已记下：{product} · 记录 {id}");
+    eprintln!("已记下：{category} · 记录 {id}");
     Ok(())
 }

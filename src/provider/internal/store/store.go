@@ -3,7 +3,7 @@
 // 键布局：
 //
 //	criteria/<layer>.md                        判据正文，整体覆盖
-//	records/<product>/<yyyy-mm-dd>/<id>.json   一次读取的三节输出
+//	records/<category>/<yyyy-mm-dd>/<id>.json  一次读取的三节输出
 package store
 
 import (

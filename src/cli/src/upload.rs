@@ -64,21 +64,21 @@ pub fn token(issuer: &str) -> Option<String> {
     token_from_text(&text, issuer)
 }
 
-/// 没给产品名时的归处：不属于任何产品的记录归 `default`。
-pub const DEFAULT_PRODUCT: &str = "default";
+/// 没给分类时的归处：不属于任何分类的文档归 `default`。
+pub const DEFAULT_CATEGORY: &str = "default";
 
-/// 定产品名：给了用给的，没给归 `default`。
-pub fn product(given: Option<&str>) -> String {
+/// 定分类：给了用给的，没给归 `default`。
+pub fn category(given: Option<&str>) -> String {
     match given {
         Some(name) if !name.trim().is_empty() => name.trim().to_string(),
-        _ => DEFAULT_PRODUCT.to_string(),
+        _ => DEFAULT_CATEGORY.to_string(),
     }
 }
 
-/// 上报的报文：产品、来源路径、三节输出。
-pub fn payload(product: &str, source: &str, frame: &Frame, stops: &Stops, terms: &Terms) -> Value {
+/// 上报的报文：分类、来源路径、三节输出。
+pub fn payload(category: &str, source: &str, frame: &Frame, stops: &Stops, terms: &Terms) -> Value {
     json!({
-        "product": product,
+        "category": category,
         "source": source,
         "frame": frame,
         "stops": stops,
