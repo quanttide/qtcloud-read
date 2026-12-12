@@ -1,6 +1,7 @@
-//! 读一份文档，说出读者会停下的地方。
+//! 读一份文档：整篇的站位、读者停下的地方、不合语境的称谓。
 
 pub mod reader;
+pub mod report;
 pub mod source;
 
 use thiserror::Error;

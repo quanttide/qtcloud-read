@@ -377,10 +377,11 @@ dependencies = [
 
 [[package]]
 name = "qtcloud-read-cli"
-version = "0.1.0-alpha.5"
+version = "0.1.0-beta.1"
 dependencies = [
  "clap",
  "quanttide-agent",
+ "serde",
  "serde_json",
  "thiserror",
 ]
