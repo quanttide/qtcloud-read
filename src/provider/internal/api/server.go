@@ -6,12 +6,15 @@ package api
 import (
 	"net/http"
 
+	"github.com/quanttide/quanttide-auth-toolkit/packages/go/pkg/identity"
+
 	"github.com/quanttide/qtcloud-read-provider/internal/store"
 )
 
-// Server 持有路由与存储。
+// Server 持有路由、存储与身份上游。
 type Server struct {
 	store      *store.Store
+	auth       *identity.Client
 	bucket     string
 	credential string
 }
@@ -25,8 +28,8 @@ type Options struct {
 }
 
 // New 装配路由。
-func New(st *store.Store, options Options) *Server {
-	return &Server{store: st, bucket: options.Bucket, credential: options.Credential}
+func New(st *store.Store, auth *identity.Client, options Options) *Server {
+	return &Server{store: st, auth: auth, bucket: options.Bucket, credential: options.Credential}
 }
 
 // Router 返回服务对外的全部路由。

@@ -4,9 +4,12 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"regexp"
 	"time"
+
+	"github.com/quanttide/quanttide-auth-toolkit/packages/go/pkg/identity"
 )
 
 // recordRequest 是一次读取的三节输出。
@@ -45,6 +48,12 @@ func (s *Server) createRecord(w http.ResponseWriter, r *http.Request) {
 	}
 	if request.Source == "" {
 		WriteError(w, "invalid_source", "source 不能为空，写文档在仓里的相对路径", http.StatusBadRequest)
+		return
+	}
+
+	// 写入要认人：以身份云为准，回查 /userinfo；身份不明一律不写。
+	if _, err := s.auth.UserInfo(r.Context(), r.Header.Get("Authorization")); err != nil {
+		writeAuthError(w, err)
 		return
 	}
 
@@ -88,4 +97,19 @@ func (s *Server) listRecords(w http.ResponseWriter, r *http.Request) {
 		keys = []string{}
 	}
 	WriteJSON(w, map[string]any{"product": product, "keys": keys}, http.StatusOK)
+}
+
+// writeAuthError 是本服务对外的失败口径：已撤销 / 已过期给专门错误码，
+// 其余无效凭据给 authorization_required，身份云故障一律 502 且不放行。
+func writeAuthError(w http.ResponseWriter, err error) {
+	switch {
+	case errors.Is(err, identity.ErrTokenRevoked):
+		WriteError(w, "token_revoked", "令牌已撤销，请重新创建", http.StatusUnauthorized)
+	case errors.Is(err, identity.ErrTokenExpired):
+		WriteError(w, "token_expired", "令牌已过期，请重新创建", http.StatusUnauthorized)
+	case errors.Is(err, identity.ErrUnauthorized):
+		WriteError(w, "authorization_required", "authorization required", http.StatusUnauthorized)
+	default:
+		WriteError(w, "auth_upstream_unavailable", "auth upstream unavailable", http.StatusBadGateway)
+	}
 }

@@ -9,7 +9,7 @@
 | GET | `/healthz` | 健康检查 | 否 |
 | GET | `/criteria` | 有哪几层：`frame`、`stops`、`terms` | 否 |
 | GET | `/criteria/{layer}` | 一层判据正文（`layer`、`prompt`） | 否 |
-| POST | `/records` | 存一次读取结果，同一输入给同一个 `id` | 否（待接身份云） |
+| POST | `/records` | 存一次读取结果，同一输入给同一个 `id` | 身份云 PAT |
 | GET | `/records?product=` | 按产品列已存的记录键 | 否 |
 
 判据放在服务端的理由：改一句判据要立刻生效，不该要求每个用的人重装 CLI。

@@ -27,6 +27,12 @@ variable "bucket_name" {
   default     = "qtcloud-read-provider"
 }
 
+variable "api_base_url" {
+  description = "上游 API 网关基址（QTCLOUD_READ_API_BASE_URL）：身份云派生 /qtcloud-auth"
+  type        = string
+  default     = "https://api.quanttide.com"
+}
+
 variable "fc_memory" {
   description = "FC 函数内存（MB）"
   type        = number

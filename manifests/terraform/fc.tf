@@ -2,6 +2,7 @@
 # provider（qtcloud-read 数据面）—— 阿里云 FC 3.0 容器部署
 #
 # 服务本体提供 GET /healthz、/criteria、/criteria/{layer}、POST /records。
+# 写入按身份云的 PAT 认人：身份云基址由 QTCLOUD_READ_API_BASE_URL 派生 /qtcloud-auth。
 # 数据全部落 OSS 桶，容器内不留文件；桶名与端点由环境变量注入，代码里无默认值。
 # 容器端口固定 8080：FC 探针按这个端口找。
 # ============================================================
@@ -43,10 +44,11 @@ resource "alicloud_fcv3_function" "this" {
   }
 
   environment_variables = {
-    ADDR         = ":8080"
-    LOG_FORMAT   = "json"
-    OSS_BUCKET   = alicloud_oss_bucket.data.bucket
-    OSS_ENDPOINT = local.oss_endpoint_internal
+    ADDR                      = ":8080"
+    LOG_FORMAT                = "json"
+    OSS_BUCKET                = alicloud_oss_bucket.data.bucket
+    OSS_ENDPOINT              = local.oss_endpoint_internal
+    QTCLOUD_READ_API_BASE_URL = var.api_base_url
   }
 
   tags = {

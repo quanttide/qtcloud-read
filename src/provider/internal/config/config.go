@@ -1,7 +1,10 @@
 // Package config 集中化服务配置：默认值写在这里，环境变量逐项覆盖。
 package config
 
-import "os"
+import (
+	"os"
+	"strings"
+)
 
 // Config 是服务端全部配置。
 type Config struct {
@@ -22,6 +25,8 @@ type Config struct {
 	OSSSecurityToken string
 	// OSSBucketEndpoint 打日志用：桶与端点，不含凭据。
 	OSSCredentialSource string
+	// APIBaseURL API 网关基址，派生身份云：<base>/qtcloud-auth。
+	APIBaseURL string
 }
 
 // Load 从环境变量加载配置，缺失时使用默认值。
@@ -37,6 +42,7 @@ func Load() Config {
 		OSSAccessKeySecret:  firstEnv("ALIBABA_CLOUD_ACCESS_KEY_SECRET", "OSS_ACCESS_KEY_SECRET"),
 		OSSSecurityToken:    firstEnv("ALIBABA_CLOUD_SECURITY_TOKEN", "OSS_SECURITY_TOKEN"),
 		OSSCredentialSource: credentialSource(),
+		APIBaseURL:          env("QTCLOUD_READ_API_BASE_URL", "https://api.quanttide.com"),
 	}
 }
 
@@ -68,3 +74,6 @@ func env(key, fallback string) string {
 	}
 	return fallback
 }
+
+// AuthBase 身份云上游基址：网关下的 /qtcloud-auth。
+func (c Config) AuthBase() string { return strings.TrimRight(c.APIBaseURL, "/") + "/qtcloud-auth" }

@@ -13,6 +13,8 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/quanttide/quanttide-auth-toolkit/packages/go/pkg/identity"
+
 	"github.com/quanttide/qtcloud-read-provider/internal/api"
 	"github.com/quanttide/qtcloud-read-provider/internal/config"
 	"github.com/quanttide/qtcloud-read-provider/internal/criteria"
@@ -36,7 +38,10 @@ func main() {
 	}
 	seedCriteria(st)
 
-	handler := loggingMiddleware(api.New(st, api.Options{
+	auth := identity.New(cfg.AuthBase())
+	auth.HTTPClient = &http.Client{Timeout: 15 * time.Second}
+
+	handler := loggingMiddleware(api.New(st, auth, api.Options{
 		Bucket:     cfg.OSSBucket,
 		Credential: cfg.OSSCredentialSource,
 	}).Router())

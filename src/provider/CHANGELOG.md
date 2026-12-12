@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## v0.1.0-beta.2
+
+- `POST /records` 接身份云：带 Bearer（access token 或 PAT）回查 `/userinfo`，身份不明一律不写。撤销、过期给专门错误码，身份云故障 502 且不放行。
+- 身份云基址由 `QTCLOUD_READ_API_BASE_URL` 派生 `/qtcloud-auth`。
+
 ## v0.1.0-beta.1
 
 - 接上 API 网关：`https://api.quanttide.com/qtcloud-read` 下挂 healthz、criteria、三层判据与 records 写入六条路由，回源 FC。

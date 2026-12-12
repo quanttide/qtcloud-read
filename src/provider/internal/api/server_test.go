@@ -7,19 +7,32 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/quanttide/quanttide-auth-toolkit/packages/go/pkg/identity"
+
 	"github.com/quanttide/qtcloud-read-provider/internal/criteria"
 	"github.com/quanttide/qtcloud-read-provider/internal/store"
 )
 
+// newServer 装配一个假身份云的服务：/userinfo 对带 Bearer 的请求返回账号。
 func newServer(t *testing.T) *Server {
 	t.Helper()
+	auth := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/userinfo" || r.Header.Get("Authorization") != "Bearer test" {
+			w.WriteHeader(http.StatusUnauthorized)
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"sub":"tester"}`))
+	}))
+	t.Cleanup(auth.Close)
+
 	st := store.NewMemory()
 	for _, layer := range criteria.Layers() {
 		if err := st.Put(criteria.Key(layer), []byte(criteria.Default(layer))); err != nil {
 			t.Fatalf("seed: %v", err)
 		}
 	}
-	return New(st, Options{Bucket: "test-bucket", Credential: "static"})
+	return New(st, identity.New(auth.URL), Options{Bucket: "test-bucket", Credential: "static"})
 }
 
 func TestHealthz(t *testing.T) {
@@ -80,7 +93,9 @@ func TestCreateRecordIsIdempotentOnSameInput(t *testing.T) {
 	var ids []string
 	for range 2 {
 		recorder := httptest.NewRecorder()
-		server.Router().ServeHTTP(recorder, httptest.NewRequest(http.MethodPost, "/records", strings.NewReader(body)))
+		request := httptest.NewRequest(http.MethodPost, "/records", strings.NewReader(body))
+		request.Header.Set("Authorization", "Bearer test")
+		server.Router().ServeHTTP(recorder, request)
 		if recorder.Code != http.StatusCreated {
 			t.Fatalf("status = %d, body = %s", recorder.Code, recorder.Body.String())
 		}
@@ -97,10 +112,33 @@ func TestCreateRecordIsIdempotentOnSameInput(t *testing.T) {
 	}
 }
 
+func TestCreateRecordRequiresToken(t *testing.T) {
+	body := `{"product":"quanttide-auth","source":"docs/index.md"}`
+	recorder := httptest.NewRecorder()
+	newServer(t).Router().ServeHTTP(recorder, httptest.NewRequest(http.MethodPost, "/records", strings.NewReader(body)))
+
+	if recorder.Code != http.StatusUnauthorized {
+		t.Fatalf("status = %d, want 401", recorder.Code)
+	}
+	var response struct {
+		Error struct {
+			Code string `json:"code"`
+		} `json:"error"`
+	}
+	if err := json.NewDecoder(recorder.Body).Decode(&response); err != nil {
+		t.Fatalf("decode: %v", err)
+	}
+	if response.Error.Code != "authorization_required" {
+		t.Fatalf("code = %q", response.Error.Code)
+	}
+}
+
 func TestCreateRecordRejectsBadProduct(t *testing.T) {
 	body := `{"product":"../etc","source":"docs/index.md"}`
 	recorder := httptest.NewRecorder()
-	newServer(t).Router().ServeHTTP(recorder, httptest.NewRequest(http.MethodPost, "/records", strings.NewReader(body)))
+	request := httptest.NewRequest(http.MethodPost, "/records", strings.NewReader(body))
+	request.Header.Set("Authorization", "Bearer test")
+	newServer(t).Router().ServeHTTP(recorder, request)
 
 	if recorder.Code != http.StatusBadRequest {
 		t.Fatalf("status = %d, want 400", recorder.Code)
