@@ -1,6 +1,6 @@
 [package]
 name = "qtcloud-read-cli"
-version = "0.1.0-alpha.4"
+version = "0.1.0-alpha.5"
 edition = "2021"
 description = "读一份文档，说出读者会停下的地方"
 authors = ["QuantTide <opensource@quanttide.com>"]
