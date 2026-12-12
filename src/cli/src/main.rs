@@ -47,5 +47,12 @@ fn run(path: &str) -> Result<(), qtcloud_read_cli::Error> {
 }
 
 fn text(value: &serde_json::Value) -> String {
-    value.as_str().unwrap_or_default().trim().to_string()
+    value
+        .as_str()
+        .unwrap_or_default()
+        .trim()
+        .trim_start_matches(['[', '【'])
+        .trim_end_matches([']', '】'])
+        .trim()
+        .to_string()
 }
