@@ -13,10 +13,7 @@ import (
 
 func newServer(t *testing.T) *Server {
 	t.Helper()
-	st, err := store.New(t.TempDir())
-	if err != nil {
-		t.Fatalf("store: %v", err)
-	}
+	st := store.NewMemory()
 	for _, layer := range criteria.Layers() {
 		if err := st.Put(criteria.Key(layer), []byte(criteria.Default(layer))); err != nil {
 			t.Fatalf("seed: %v", err)

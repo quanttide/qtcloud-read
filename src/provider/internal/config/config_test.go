@@ -12,6 +12,9 @@ func TestLoadUsesDefaults(t *testing.T) {
 	if cfg.LogFormat != "text" {
 		t.Fatalf("LogFormat = %q, want text", cfg.LogFormat)
 	}
+	if cfg.OSSBucket != "" || cfg.OSSEndpoint != "" {
+		t.Fatalf("桶名与端点不该有内置默认值：%q / %q", cfg.OSSBucket, cfg.OSSEndpoint)
+	}
 }
 
 func TestLoadReadsEnv(t *testing.T) {

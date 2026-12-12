@@ -23,7 +23,13 @@ func main() {
 	cfg := config.Load()
 	setupLogger(cfg.LogLevel, cfg.LogFormat)
 
-	st, err := store.New(cfg.DataDir)
+	st, err := store.Open(
+		cfg.OSSBucket,
+		cfg.OSSEndpoint,
+		cfg.OSSAccessKeyID,
+		cfg.OSSAccessKeySecret,
+		cfg.OSSSecurityToken,
+	)
 	if err != nil {
 		slog.Error("store init failed", "error", err)
 		os.Exit(1)
@@ -34,7 +40,7 @@ func main() {
 	server := &http.Server{Addr: cfg.Addr, Handler: handler}
 
 	go func() {
-		slog.Info("listening", "addr", cfg.Addr)
+		slog.Info("listening", "addr", cfg.Addr, "bucket", cfg.OSSBucket)
 		if err := server.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
 			slog.Error("server error", "error", err)
 			os.Exit(1)

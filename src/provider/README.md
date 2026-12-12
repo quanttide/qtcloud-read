@@ -26,6 +26,7 @@ records/<product>/<yyyy-mm-dd>/<id>.json   一次读取的三节输出
 - `id` 是 `product + source` 的 sha256 前 12 位：同一份文档重复上报落到同一个对象，不必查重。
 - 判据只在首次启动、对象不存在时由内置初值写入；之后以桶里的对象为准。
 - 桶内全私有，对外只经上面几个接口。
+- 进程内不落文件：开关机不带走数据，本地调试也要配桶。
 
 ## 运行
 
@@ -40,7 +41,10 @@ curl localhost:8080/criteria/terms
 | 环境变量 | 默认 | 说明 |
 |----------|------|------|
 | `ADDR` | `:8080` | 监听地址 |
-| `DATA_DIR` | `data` | 数据根，键布局见上 |
+| `OSS_BUCKET` | 无默认，必填 | 数据桶 |
+| `OSS_ENDPOINT` | 无默认，必填 | 桶所在地域端点；FC 内走 `-internal` 端点 |
+| `OSS_ACCESS_KEY_ID` / `OSS_ACCESS_KEY_SECRET` | 空 | 静态凭据；FC 上留空，由函数角色注入 |
+| `OSS_SECURITY_TOKEN` | 空 | 临时凭据令牌 |
 | `LOG_LEVEL` | `info` | debug / info / warn / error |
 | `LOG_FORMAT` | `text` | 容器里用 json |
 
