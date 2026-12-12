@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## v0.1.0-beta.4
+
+- 身份上游报错时记一条 warn 日志（含上游错误原文）：对外的 502 不带内部细节，没有日志就查不出原因。
+
 ## v0.1.0-beta.3
 
 - 记录的分类字段与键路径从 `product` 改成 `category`（请求体 `category`、对象键 `records/<category>/…`、列表查询参数 `category`）。破坏点：旧客户端发的 `product` 会被拒（`invalid_category`），需同步升级。

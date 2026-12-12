@@ -86,8 +86,41 @@ pub fn payload(category: &str, source: &str, frame: &Frame, stops: &Stops, terms
     })
 }
 
+/// 可重试的次数与间隔：数据面与身份云都会冷启动，头一两次 502 是常态。
+const ATTEMPTS: u32 = 3;
+const RETRY_DELAY: std::time::Duration = std::time::Duration::from_secs(2);
+
 /// 发出去，返回记录 id。
+///
+/// 502/503/504 与连不上才重试；401/400 这类是请求本身不对，重发没有意义。
+/// 重发是安全的：记录 id 由分类与来源算出，同一份文档落同一个对象。
 pub fn send(base: &str, token: &str, body: &Value) -> Result<String, Error> {
+    let mut last = None;
+    for attempt in 1..=ATTEMPTS {
+        match send_once(base, token, body) {
+            Ok(id) => return Ok(id),
+            Err(error) => {
+                let retryable = is_retryable(&error);
+                last = Some(error);
+                if !retryable || attempt == ATTEMPTS {
+                    break;
+                }
+                std::thread::sleep(RETRY_DELAY);
+            }
+        }
+    }
+    Err(last.unwrap_or_else(|| Error::Upload("没有发出去".to_string())))
+}
+
+/// 只有瞬时故障重试。
+pub fn is_retryable(error: &Error) -> bool {
+    matches!(error, Error::Upload(detail) if detail.starts_with("HTTP 502")
+        || detail.starts_with("HTTP 503")
+        || detail.starts_with("HTTP 504")
+        || detail.starts_with("连接"))
+}
+
+fn send_once(base: &str, token: &str, body: &Value) -> Result<String, Error> {
     let url = format!("{}/records", base.trim_end_matches('/'));
     let response = ureq::AgentBuilder::new()
         .timeout(std::time::Duration::from_secs(20))
@@ -101,7 +134,7 @@ pub fn send(base: &str, token: &str, body: &Value) -> Result<String, Error> {
             let detail = response.into_string().unwrap_or_default();
             Error::Upload(format!("HTTP {code}：{detail}"))
         }
-        other => Error::Upload(other.to_string()),
+        other => Error::Upload(format!("连接失败：{other}")),
     })?;
 
     #[derive(Deserialize)]

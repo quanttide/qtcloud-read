@@ -69,3 +69,20 @@ fn category_defaults_to_default_when_not_given() {
     assert_eq!(upload::category(Some("  ")), "default");
     assert_eq!(upload::category(Some("quanttide-auth")), "quanttide-auth");
 }
+
+#[test]
+fn only_transient_failures_are_retryable() {
+    use qtcloud_read_cli::Error;
+    assert!(upload::is_retryable(&Error::Upload(
+        "HTTP 502：冷启动".to_string()
+    )));
+    assert!(upload::is_retryable(&Error::Upload(
+        "连接失败：timed out".to_string()
+    )));
+    assert!(!upload::is_retryable(&Error::Upload(
+        "HTTP 401：令牌过期".to_string()
+    )));
+    assert!(!upload::is_retryable(&Error::Upload(
+        "HTTP 400：invalid_category".to_string()
+    )));
+}

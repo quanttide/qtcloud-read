@@ -5,6 +5,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"log/slog"
 	"net/http"
 	"regexp"
 	"time"
@@ -110,6 +111,8 @@ func writeAuthError(w http.ResponseWriter, err error) {
 	case errors.Is(err, identity.ErrUnauthorized):
 		WriteError(w, "authorization_required", "authorization required", http.StatusUnauthorized)
 	default:
+		// 上游为什么不能用，只在日志里；对外的 502 不带内部细节。
+		slog.Warn("auth upstream unavailable", "error", err)
 		WriteError(w, "auth_upstream_unavailable", "auth upstream unavailable", http.StatusBadGateway)
 	}
 }
