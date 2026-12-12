@@ -13,10 +13,10 @@ fn markdown_gives_heading_path_and_line() {
 }
 
 #[test]
-fn markdown_skips_code_fences() {
-    let markdown = "正文一段，够长的句子。\n\n```\nlet x = 1;\n```\n\n正文两段，也够长。\n";
+fn markdown_keeps_code_blocks() {
+    let markdown = "正文一段，够长的句子。\n\n```go\nlet x = 1;\n```\n\n正文两段，也够长。\n";
     let paragraphs = from_markdown(markdown);
 
-    assert_eq!(paragraphs.len(), 2);
-    assert!(!paragraphs.iter().any(|p| p.text.contains("let x")));
+    assert_eq!(paragraphs.len(), 3);
+    assert!(paragraphs[1].text.contains("let x = 1;"));
 }

@@ -50,10 +50,18 @@ pub fn from_markdown(markdown: &str) -> Vec<Paragraph> {
         let trimmed = raw.trim();
         if trimmed.starts_with("```") {
             push(&mut blocks, &mut buffer, line);
+            if in_code {
+                push_code(&mut blocks, &mut buffer);
+            }
             in_code = !in_code;
+            if in_code {
+                line = number;
+            }
             continue;
         }
         if in_code {
+            buffer.push_str(raw);
+            buffer.push('\n');
             continue;
         }
         let level = trimmed.chars().take_while(|c| *c == '#').count();
@@ -82,6 +90,19 @@ pub fn from_markdown(markdown: &str) -> Vec<Paragraph> {
     label(blocks.blocks, |path, count, line| {
         format!("{path}/{count}（第 {line} 行）")
     })
+}
+
+fn push_code(blocks: &mut Blocks, buffer: &mut String) {
+    let text = buffer.trim_end().to_string();
+    buffer.clear();
+    if text.is_empty() {
+        return;
+    }
+    blocks.blocks.push(Block {
+        headings: blocks.headings.clone(),
+        text,
+        line: 0,
+    });
 }
 
 fn push(blocks: &mut Blocks, buffer: &mut String, line: usize) {
