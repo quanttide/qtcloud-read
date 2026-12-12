@@ -1,0 +1,23 @@
+[package]
+name = "qtcloud-read-cli"
+version = "0.1.0-alpha.1"
+edition = "2021"
+description = "读一份文档，说出读者会停下的地方"
+authors = ["QuantTide <opensource@quanttide.com>"]
+license = "Apache-2.0"
+repository = "https://github.com/quanttide/qtcloud-read"
+
+[lib]
+name = "qtcloud_read_cli"
+path = "src/lib.rs"
+
+[[bin]]
+name = "qtcloud-read"
+path = "src/main.rs"
+
+[dependencies]
+clap = { version = "4", features = ["derive"] }
+quanttide-agent = "0.1"
+serde_json = "1"
+thiserror = "2"
+ureq = { version = "2", features = ["json"] }
