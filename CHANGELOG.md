@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## v0.1.0-alpha.2
+
+- 只读本地 Markdown 文件，不再接站点地址；去掉取网络的依赖。
+- 模型默认换 `deepseek-v4-flash` 并关掉思考，一次读两三秒；设了 `GLM_MODEL` 时走 GLM，压到 `reasoning_effort: low`。
+- 调模型前打一行进度，不再写预计耗时。
+
 ## v0.1.0-alpha.1
 
 首个预发布版本。
