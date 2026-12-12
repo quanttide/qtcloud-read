@@ -17,6 +17,14 @@ func TestLoadUsesDefaults(t *testing.T) {
 	}
 }
 
+func TestLoadPrefersFunctionRoleCredential(t *testing.T) {
+	t.Setenv("ALIBABA_CLOUD_ACCESS_KEY_ID", "role-id")
+	t.Setenv("OSS_ACCESS_KEY_ID", "static-id")
+	if cfg := Load(); cfg.OSSAccessKeyID != "role-id" {
+		t.Fatalf("AccessKeyID = %q, want role-id", cfg.OSSAccessKeyID)
+	}
+}
+
 func TestLoadReadsEnv(t *testing.T) {
 	t.Setenv("ADDR", ":9090")
 	t.Setenv("LOG_FORMAT", "json")

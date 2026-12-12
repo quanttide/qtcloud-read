@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## v0.1.0-alpha.2
+
+- 修：OSS 凭据取错来源。FC 函数角色注入的是 `ALIBABA_CLOUD_*`，上一版只读 `OSS_*`，线上签名一律被拒（`Authorization header is invalid`）。两组都认，函数角色优先。
+
 ## v0.1.0-alpha.1
 
 - 初始化服务骨架：配置从环境变量读、slog 日志、`GET /healthz`、优雅关闭、容器构建。

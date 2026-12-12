@@ -43,8 +43,8 @@ curl localhost:8080/criteria/terms
 | `ADDR` | `:8080` | 监听地址 |
 | `OSS_BUCKET` | 无默认，必填 | 数据桶 |
 | `OSS_ENDPOINT` | 无默认，必填 | 桶所在地域端点；FC 内走 `-internal` 端点 |
-| `OSS_ACCESS_KEY_ID` / `OSS_ACCESS_KEY_SECRET` | 空 | 静态凭据；FC 上留空，由函数角色注入 |
-| `OSS_SECURITY_TOKEN` | 空 | 临时凭据令牌 |
+| `ALIBABA_CLOUD_ACCESS_KEY_ID` / `_SECRET` / `_SECURITY_TOKEN` | 空 | FC 函数角色注入的临时凭据，优先 |
+| `OSS_ACCESS_KEY_ID` / `OSS_ACCESS_KEY_SECRET` / `OSS_SECURITY_TOKEN` | 空 | 本机调试用的静态凭据，上面一组为空时才读 |
 | `LOG_LEVEL` | `info` | debug / info / warn / error |
 | `LOG_FORMAT` | `text` | 容器里用 json |
 

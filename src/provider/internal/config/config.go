@@ -15,7 +15,7 @@ type Config struct {
 	OSSBucket string
 	// OSSEndpoint 桶所在地域的端点，必须由环境注入。
 	OSSEndpoint string
-	// OSSAccessKeyID / OSSAccessKeySecret 静态凭据；FC 上留空，由函数角色注入。
+	// OSSAccessKeyID / OSSAccessKeySecret 凭据：优先取 FC 函数角色注入的那组。
 	OSSAccessKeyID     string
 	OSSAccessKeySecret string
 	// OSSSecurityToken 临时凭据令牌，只在函数角色注入时非空。
@@ -25,15 +25,26 @@ type Config struct {
 // Load 从环境变量加载配置，缺失时使用默认值。
 func Load() Config {
 	return Config{
-		Addr:               env("ADDR", ":8080"),
-		LogLevel:           env("LOG_LEVEL", "info"),
-		LogFormat:          env("LOG_FORMAT", "text"),
-		OSSBucket:          env("OSS_BUCKET", ""),
-		OSSEndpoint:        env("OSS_ENDPOINT", ""),
-		OSSAccessKeyID:     env("OSS_ACCESS_KEY_ID", ""),
-		OSSAccessKeySecret: env("OSS_ACCESS_KEY_SECRET", ""),
-		OSSSecurityToken:   env("OSS_SECURITY_TOKEN", ""),
+		Addr:        env("ADDR", ":8080"),
+		LogLevel:    env("LOG_LEVEL", "info"),
+		LogFormat:   env("LOG_FORMAT", "text"),
+		OSSBucket:   env("OSS_BUCKET", ""),
+		OSSEndpoint: env("OSS_ENDPOINT", ""),
+		// FC 函数角色注入的是 ALIBABA_CLOUD_*，本机跑用 OSS_*；两组都认，谁先有值用谁。
+		OSSAccessKeyID:     firstEnv("ALIBABA_CLOUD_ACCESS_KEY_ID", "OSS_ACCESS_KEY_ID"),
+		OSSAccessKeySecret: firstEnv("ALIBABA_CLOUD_ACCESS_KEY_SECRET", "OSS_ACCESS_KEY_SECRET"),
+		OSSSecurityToken:   firstEnv("ALIBABA_CLOUD_SECURITY_TOKEN", "OSS_SECURITY_TOKEN"),
 	}
+}
+
+// firstEnv 取第一个非空的环境变量。
+func firstEnv(keys ...string) string {
+	for _, key := range keys {
+		if value := os.Getenv(key); value != "" {
+			return value
+		}
+	}
+	return ""
 }
 
 func env(key, fallback string) string {
