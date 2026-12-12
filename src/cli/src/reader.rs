@@ -8,7 +8,11 @@ use serde_json::Value;
 use crate::source::Paragraph;
 use crate::Error;
 
-pub const DEFAULT_MODEL: &str = "glm-5.3-flash";
+/// 默认模型：能关思考，一次读两三秒。
+pub const DEFAULT_MODEL: &str = "deepseek-v4-flash";
+
+/// GLM 5.3 flash 关不掉思考，只能调档位；低档一次十几秒。
+pub const GLM_EFFORT: &str = "low";
 
 const INSTRUCTION: &str = "你要当一次这份文档的读者。读者是谁，由你从文本自己判断，并在开头用一句话说明。\n\n\
 读的时候只做一件事：记下你停下来的地方——读到那一句时，你缺了哪条信息，以致不能往下做，或者不能判断。\
@@ -28,13 +32,30 @@ pub fn stops(paragraphs: &[Paragraph]) -> Result<Value, Error> {
         .join("\n\n");
 
     let settings = Settings::from_env();
-    let model = std::env::var("GLM_MODEL").unwrap_or_else(|_| DEFAULT_MODEL.to_string());
-    let llm = LLM::new(&model, &settings.glm_base_url, &settings.glm_api_key);
-
-    let options = CompleteOptions {
-        max_tokens: Some(16000),
-        ..Default::default()
+    let (model, base_url, api_key, options) = match std::env::var("GLM_MODEL") {
+        Ok(glm) => (
+            glm,
+            settings.glm_base_url,
+            settings.glm_api_key,
+            CompleteOptions {
+                max_tokens: Some(4000),
+                reasoning_effort: Some(GLM_EFFORT.to_string()),
+                ..Default::default()
+            },
+        ),
+        Err(_) => (
+            std::env::var("LLM_MODEL").unwrap_or_else(|_| DEFAULT_MODEL.to_string()),
+            settings.llm_base_url,
+            settings.llm_api_key,
+            CompleteOptions {
+                max_tokens: Some(4000),
+                thinking: Some(false),
+                ..Default::default()
+            },
+        ),
     };
+
+    let llm = LLM::new(&model, &base_url, &api_key);
     let response = llm
         .complete(
             &[
@@ -45,5 +66,11 @@ pub fn stops(paragraphs: &[Paragraph]) -> Result<Value, Error> {
         )
         .map_err(|error| Error::Model(error.to_string()))?;
 
-    quanttide_agent::parse_structured_output(&response.content).map_err(Error::Output)
+    quanttide_agent::parse_structured_output(&response.content).map_err(|reason| {
+        Error::Output(format!(
+            "{reason}（finish_reason={}，正文前 200 字：{}）",
+            response.finish_reason,
+            response.content.chars().take(200).collect::<String>()
+        ))
+    })
 }

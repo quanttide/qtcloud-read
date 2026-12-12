@@ -10,27 +10,25 @@ use qtcloud_read_cli::{reader, source};
     version
 )]
 struct Cli {
-    /// 站点地址或本地 Markdown 文件
-    source: String,
+    /// 本地 Markdown 文件
+    path: String,
 }
 
 fn main() {
     let cli = Cli::parse();
-    if let Err(error) = run(&cli.source) {
+    if let Err(error) = run(&cli.path) {
         eprintln!("{error}");
         std::process::exit(1);
     }
 }
 
-fn run(source: &str) -> Result<(), qtcloud_read_cli::Error> {
-    let paragraphs = source::read(source)?;
+fn run(path: &str) -> Result<(), qtcloud_read_cli::Error> {
+    let paragraphs = source::read(path)?;
     if paragraphs.is_empty() {
-        return Err(qtcloud_read_cli::Error::Fetch {
-            target: source.to_string(),
-            reason: "没有取到正文".to_string(),
-        });
+        return Err(qtcloud_read_cli::Error::Empty(path.to_string()));
     }
 
+    eprintln!("读完 {} 段，正在读一遍", paragraphs.len());
     let result = reader::stops(&paragraphs)?;
     println!(
         "读者：{}",

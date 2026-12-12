@@ -12,7 +12,7 @@
 
 三段：
 
-1. 取正文。站点地址取 `<main>` 里的内容，本地 Markdown 直接读，两者都切成带位置的段落。
+1. 取正文。读本地 Markdown，按标题切成带位置的段落。
 2. 读一遍。整篇交给模型，让它当一次这份文档的读者，只记停下来的地方。
 3. 说出来。每条给位置、缺的那条信息、读到那里时以为的是什么。
 
@@ -21,7 +21,7 @@
 ## 现在能做什么
 
 ```bash
-qtcloud-read https://quanttide.github.io/qtconsult/user-guide
+qtcloud-read docs/index.md
 ```
 
 ## 还没做

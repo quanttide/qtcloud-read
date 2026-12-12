@@ -7,8 +7,8 @@ use thiserror::Error;
 
 #[derive(Debug, Error)]
 pub enum Error {
-    #[error("取正文失败：{target}：{reason}")]
-    Fetch { target: String, reason: String },
+    #[error("没有取到正文：{0}")]
+    Empty(String),
 
     #[error("读文件失败：{path}：{reason}")]
     File { path: String, reason: String },

@@ -383,7 +383,6 @@ dependencies = [
  "quanttide-agent",
  "serde_json",
  "thiserror",
- "ureq",
 ]
 
 [[package]]
