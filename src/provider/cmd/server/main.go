@@ -36,11 +36,14 @@ func main() {
 	}
 	seedCriteria(st)
 
-	handler := loggingMiddleware(api.New(st).Router())
+	handler := loggingMiddleware(api.New(st, api.Options{
+		Bucket:     cfg.OSSBucket,
+		Credential: cfg.OSSCredentialSource,
+	}).Router())
 	server := &http.Server{Addr: cfg.Addr, Handler: handler}
 
 	go func() {
-		slog.Info("listening", "addr", cfg.Addr, "bucket", cfg.OSSBucket)
+		slog.Info("listening", "addr", cfg.Addr, "bucket", cfg.OSSBucket, "credential", cfg.OSSCredentialSource)
 		if err := server.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
 			slog.Error("server error", "error", err)
 			os.Exit(1)

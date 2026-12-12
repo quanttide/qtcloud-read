@@ -20,6 +20,8 @@ type Config struct {
 	OSSAccessKeySecret string
 	// OSSSecurityToken 临时凭据令牌，只在函数角色注入时非空。
 	OSSSecurityToken string
+	// OSSBucketEndpoint 打日志用：桶与端点，不含凭据。
+	OSSCredentialSource string
 }
 
 // Load 从环境变量加载配置，缺失时使用默认值。
@@ -31,9 +33,22 @@ func Load() Config {
 		OSSBucket:   env("OSS_BUCKET", ""),
 		OSSEndpoint: env("OSS_ENDPOINT", ""),
 		// FC 函数角色注入的是 ALIBABA_CLOUD_*，本机跑用 OSS_*；两组都认，谁先有值用谁。
-		OSSAccessKeyID:     firstEnv("ALIBABA_CLOUD_ACCESS_KEY_ID", "OSS_ACCESS_KEY_ID"),
-		OSSAccessKeySecret: firstEnv("ALIBABA_CLOUD_ACCESS_KEY_SECRET", "OSS_ACCESS_KEY_SECRET"),
-		OSSSecurityToken:   firstEnv("ALIBABA_CLOUD_SECURITY_TOKEN", "OSS_SECURITY_TOKEN"),
+		OSSAccessKeyID:      firstEnv("ALIBABA_CLOUD_ACCESS_KEY_ID", "OSS_ACCESS_KEY_ID"),
+		OSSAccessKeySecret:  firstEnv("ALIBABA_CLOUD_ACCESS_KEY_SECRET", "OSS_ACCESS_KEY_SECRET"),
+		OSSSecurityToken:    firstEnv("ALIBABA_CLOUD_SECURITY_TOKEN", "OSS_SECURITY_TOKEN"),
+		OSSCredentialSource: credentialSource(),
+	}
+}
+
+// credentialSource 说明凭据从哪来，只用于健康检查与日志，不含凭据本身。
+func credentialSource() string {
+	switch {
+	case os.Getenv("ALIBABA_CLOUD_ACCESS_KEY_ID") != "":
+		return "function-role"
+	case os.Getenv("OSS_ACCESS_KEY_ID") != "":
+		return "static"
+	default:
+		return "none"
 	}
 }
 

@@ -19,7 +19,7 @@ func newServer(t *testing.T) *Server {
 			t.Fatalf("seed: %v", err)
 		}
 	}
-	return New(st)
+	return New(st, Options{Bucket: "test-bucket", Credential: "static"})
 }
 
 func TestHealthz(t *testing.T) {
@@ -29,8 +29,16 @@ func TestHealthz(t *testing.T) {
 	if recorder.Code != http.StatusOK {
 		t.Fatalf("status = %d, want 200", recorder.Code)
 	}
-	if body := recorder.Body.String(); body != "{\"status\":\"ok\"}\n" {
-		t.Fatalf("body = %q", body)
+	var body struct {
+		Status     string `json:"status"`
+		Bucket     string `json:"bucket"`
+		Credential string `json:"credential"`
+	}
+	if err := json.NewDecoder(recorder.Body).Decode(&body); err != nil {
+		t.Fatalf("decode: %v", err)
+	}
+	if body.Status != "ok" || body.Bucket != "test-bucket" || body.Credential != "static" {
+		t.Fatalf("body = %+v", body)
 	}
 }
 

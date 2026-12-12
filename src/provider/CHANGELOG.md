@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## v0.1.0-alpha.3
+
+- `/healthz` 多报两项：数据桶名与凭据来源（`function-role` / `static` / `none`）。线上签名被拒时先看这两项。
+
 ## v0.1.0-alpha.2
 
 - 修：OSS 凭据取错来源。FC 函数角色注入的是 `ALIBABA_CLOUD_*`，上一版只读 `OSS_*`，线上签名一律被拒（`Authorization header is invalid`）。两组都认，函数角色优先。

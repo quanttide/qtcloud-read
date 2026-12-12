@@ -11,11 +11,23 @@ import (
 
 // Server 持有路由与存储。
 type Server struct {
-	store *store.Store
+	store      *store.Store
+	bucket     string
+	credential string
+}
+
+// Options 是健康检查要报出来的运行期信息。
+type Options struct {
+	// Bucket 数据桶名。
+	Bucket string
+	// Credential 凭据来源：function-role / static / none。
+	Credential string
 }
 
 // New 装配路由。
-func New(st *store.Store) *Server { return &Server{store: st} }
+func New(st *store.Store, options Options) *Server {
+	return &Server{store: st, bucket: options.Bucket, credential: options.Credential}
+}
 
 // Router 返回服务对外的全部路由。
 func (s *Server) Router() http.Handler {
@@ -28,7 +40,11 @@ func (s *Server) Router() http.Handler {
 	return mux
 }
 
-// healthz 健康检查，不鉴权。
+// healthz 健康检查，不鉴权。报出桶名与凭据来源，出故障时先看这两项。
 func (s *Server) healthz(w http.ResponseWriter, _ *http.Request) {
-	WriteJSON(w, map[string]string{"status": "ok"}, http.StatusOK)
+	WriteJSON(w, map[string]string{
+		"status":     "ok",
+		"bucket":     s.bucket,
+		"credential": s.credential,
+	}, http.StatusOK)
 }
