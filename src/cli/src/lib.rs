@@ -3,6 +3,7 @@
 pub mod reader;
 pub mod report;
 pub mod source;
+pub mod upload;
 
 use thiserror::Error;
 
@@ -16,6 +17,9 @@ pub enum Error {
 
     #[error("模型调用失败：{0}")]
     Model(String),
+
+    #[error("上报失败：{0}")]
+    Upload(String),
 
     #[error("模型没有按要求给 JSON：{0}")]
     Output(String),

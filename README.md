@@ -17,6 +17,7 @@ cargo install --path src/cli
 
 ```bash
 qtcloud-read docs/index.md
+qtcloud-read docs/index.md --product quanttide-auth-toolkit   # 顺带把结果报给数据面
 ```
 
 输出三节。
@@ -28,6 +29,12 @@ qtcloud-read docs/index.md
 **称谓**：先一句定语域（体裁、读者、行当），然后逐条列不是本语境既定叫法的称谓——位置、原文、行当里的既定写法、依据。
 
 三节都只描述状态，不评价好坏、不给改法、不排轻重。分三次调用：一次通读定篇，一次以读者身份走一遍，一次以从业者身份对一遍称谓。
+
+## 上报
+
+给了 `--product` 就把三节结果报到数据面，落在 `records/<product>/<日期>/<id>.json`；不给就只打印。令牌从身份云的共享凭据文件里按地址取（`~/.config/quanttide/credentials.json`，`QTCLOUD_CREDENTIALS` 可改），取不到只提示、不影响读。登录走 `qtcloud-auth login`。
+
+数据面地址用 `QTCLOUD_READ_PROVIDER_URL` 改，令牌归属的身份云地址用 `QTCLOUD_READ_AUTH_URL` 改。
 
 ## 模型
 

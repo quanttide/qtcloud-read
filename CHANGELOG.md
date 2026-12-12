@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## v0.1.0-beta.2
+
+- 加 `--product`：给了就这一次读取的结果报到数据面（`records/<product>/<日期>/<id>.json`），不给只留在屏幕上。`--no-upload` 强制不上报。
+- 令牌不在本仓管：按身份云地址从共享凭据文件（`~/.config/quanttide/credentials.json`，`QTCLOUD_CREDENTIALS` 可改）取，取不到就提示先跑 `qtcloud-auth login`，不影响读。
+- 上报的报文用判据约定的中文键（`判定`/`停下`/`称谓`），与判据里的 JSON 形状一致。
+
 ## v0.1.0-beta.1
 
 - 新增「篇」一节：整篇一个判断。语域（field、tenor、mode）与言语行为（指导、汇报、断言、承诺）各给一句，指出实际是什么、这里该是什么，两三处原句作证据。

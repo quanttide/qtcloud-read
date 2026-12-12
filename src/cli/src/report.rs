@@ -2,9 +2,9 @@
 //!
 //! 篇是整篇一个判断，后两节是支撑它的证据。
 
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, Serialize)]
 pub struct Frame {
     #[serde(default)]
     pub field: String,
@@ -22,7 +22,7 @@ pub struct Frame {
     pub evidence: Vec<Evidence>,
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, Serialize)]
 pub struct Evidence {
     #[serde(rename = "位置", default)]
     pub at: String,
@@ -30,7 +30,7 @@ pub struct Evidence {
     pub text: String,
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, Serialize)]
 pub struct Stops {
     #[serde(rename = "读者", default)]
     pub reader: String,
@@ -38,7 +38,7 @@ pub struct Stops {
     pub stops: Vec<Stop>,
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, Serialize)]
 pub struct Stop {
     #[serde(rename = "位置", default)]
     pub at: String,
@@ -48,7 +48,7 @@ pub struct Stop {
     pub assumed: String,
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, Serialize)]
 pub struct Terms {
     #[serde(rename = "体裁", default)]
     pub genre: String,
@@ -60,7 +60,7 @@ pub struct Terms {
     pub terms: Vec<Term>,
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, Serialize)]
 pub struct Term {
     #[serde(rename = "位置", default)]
     pub at: String,
