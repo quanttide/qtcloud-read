@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## v0.1.0-beta.3
+
+- 拆开「记不记」与「记到哪」：`--record` 是动作，`--product` 只是数据。上一版用 `--product` 是否存在来决定要不要写远端，等于让名词参数开关动作——忘了给就静默不记，只想分组却发出了请求。
+- 没给产品名时归 `default`（`records/default/<日期>/<id>.json`），不再从仓名推。
+- 说了 `--record` 而没登录，直接报错退出，不静默跳过。
+
 ## v0.1.0-beta.2
 
 - 加 `--product`：给了就这一次读取的结果报到数据面（`records/<product>/<日期>/<id>.json`），不给只留在屏幕上。`--no-upload` 强制不上报。

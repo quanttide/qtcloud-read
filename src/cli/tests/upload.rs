@@ -62,3 +62,10 @@ fn payload_carries_product_source_and_three_sections() {
     assert_eq!(body["stops"]["停下"][0]["缺什么"], "版本怎么选");
     assert_eq!(body["terms"]["称谓"][0]["既定的写法"], "resource server");
 }
+
+#[test]
+fn product_defaults_to_default_when_not_given() {
+    assert_eq!(upload::product(None), "default");
+    assert_eq!(upload::product(Some("  ")), "default");
+    assert_eq!(upload::product(Some("quanttide-auth")), "quanttide-auth");
+}

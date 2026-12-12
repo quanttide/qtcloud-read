@@ -13,13 +13,13 @@ struct Cli {
     /// 本地 Markdown 文件
     path: String,
 
-    /// 产品名，用来把这次读取归到哪个产品下；给了才上报
+    /// 把这次读取记到数据面（默认只打印）
+    #[arg(long)]
+    record: bool,
+
+    /// 记到哪个产品下，不给归 default
     #[arg(long, env = "QTCLOUD_READ_PRODUCT")]
     product: Option<String>,
-
-    /// 只读，不上报
-    #[arg(long)]
-    no_upload: bool,
 }
 
 fn main() {
@@ -50,27 +50,30 @@ fn run(cli: &Cli) -> Result<(), qtcloud_read_cli::Error> {
     println!();
     print!("{}", report::terms(&terms));
 
-    report_result(cli, &frame, &stops, &terms);
-    Ok(())
+    record_result(cli, &frame, &stops, &terms)
 }
 
-/// 上报这次读取：有产品名、有令牌就发；缺任何一样只提示，不算失败。
-fn report_result(cli: &Cli, frame: &report::Frame, stops: &report::Stops, terms: &report::Terms) {
-    if cli.no_upload {
-        return;
+/// 记下来：`--record` 是动作，没给产品名归 `default`。
+///
+/// 明说要记就得记成：缺令牌直接报错退出，不静默跳过——静默跳过会让人以为记下了。
+fn record_result(
+    cli: &Cli,
+    frame: &report::Frame,
+    stops: &report::Stops,
+    terms: &report::Terms,
+) -> Result<(), qtcloud_read_cli::Error> {
+    if !cli.record {
+        return Ok(());
     }
-    let Some(product) = cli.product.as_deref() else {
-        eprintln!("没给 --product，这次结果只留在屏幕上");
-        return;
-    };
     let issuer = upload::auth_url();
     let Some(token) = upload::token(&issuer) else {
-        eprintln!("没找到 {issuer} 的令牌，先跑 qtcloud-auth login；这次结果只留在屏幕上");
-        return;
+        return Err(qtcloud_read_cli::Error::Upload(format!(
+            "没找到 {issuer} 的令牌，先跑 qtcloud-auth login"
+        )));
     };
-    let body = upload::payload(product, &cli.path, frame, stops, terms);
-    match upload::send(&upload::provider_url(), &token, &body) {
-        Ok(id) => eprintln!("已上报，记录 {id}"),
-        Err(error) => eprintln!("{error}"),
-    }
+    let product = upload::product(cli.product.as_deref());
+    let body = upload::payload(&product, &cli.path, frame, stops, terms);
+    let id = upload::send(&upload::provider_url(), &token, &body)?;
+    eprintln!("已记下：{product} · 记录 {id}");
+    Ok(())
 }
