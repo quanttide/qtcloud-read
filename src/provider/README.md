@@ -28,6 +28,19 @@ records/<product>/<yyyy-mm-dd>/<id>.json   一次读取的三节输出
 - 桶内全私有，对外只经上面几个接口。
 - 进程内不落文件：开关机不带走数据，本地调试也要配桶。
 
+## 线上地址
+
+`https://api.quanttide.com/qtcloud-read`
+
+| 网关路由 | 回源 |
+|----------|------|
+| `GET /qtcloud-read/healthz` | `/healthz` |
+| `GET /qtcloud-read/criteria` | `/criteria` |
+| `GET /qtcloud-read/criteria/{frame,stops,terms}` | `/criteria/<layer>` |
+| `POST /qtcloud-read/records` | `/records` |
+
+网关不转发查询参数，`GET /records?product=` 只在 FC 直连上可用。
+
 ## 运行
 
 ```bash

@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## v0.1.0-beta.1
+
+- 接上 API 网关：`https://api.quanttide.com/qtcloud-read` 下挂 healthz、criteria、三层判据与 records 写入六条路由，回源 FC。
+- 网关不转发查询参数，按产品列记录的 `GET /records?product=` 暂不走网关，只留 FC 直连。
+
 ## v0.1.0-alpha.3
 
 - `/healthz` 多报两项：数据桶名与凭据来源（`function-role` / `static` / `none`）。线上签名被拒时先看这两项。
