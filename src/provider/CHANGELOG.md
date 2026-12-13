@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## v0.1.0-rc.1
+
+- 判据、语用环境、三节记录三样齐了，进候选版。
+
 ## v0.1.0-beta.6
 
 - 写语境改走 `POST /contexts`：网关对 `PUT` 报 `unauthorized method 'PUT'`，POST 是通的。
