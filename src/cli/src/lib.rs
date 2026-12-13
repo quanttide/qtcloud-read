@@ -13,7 +13,7 @@ pub enum Error {
     #[error("没有取到正文：{0}")]
     Empty(String),
 
-    #[error("取到的正文太少（{paragraphs} 段、{chars} 字），不判：这个页面可能把正文交给脚本去填，取回的 HTML 只剩标题")]
+    #[error("取到的正文太少（{paragraphs} 段、{chars} 字），不判：可能正文在脚本里，也可能这份文档本来就短")]
     Thin { paragraphs: usize, chars: usize },
 
     #[error("取网址失败：{url}：{reason}")]
