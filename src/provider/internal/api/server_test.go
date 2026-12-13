@@ -144,3 +144,41 @@ func TestCreateRecordRejectsBadProduct(t *testing.T) {
 		t.Fatalf("status = %d, want 400", recorder.Code)
 	}
 }
+
+func TestContextRoundTrip(t *testing.T) {
+	server := newServer(t)
+
+	// 没写过：返回空表，不报错
+	recorder := httptest.NewRecorder()
+	server.Router().ServeHTTP(recorder, httptest.NewRequest(http.MethodGet, "/contexts", nil))
+	if recorder.Code != http.StatusOK || !strings.Contains(recorder.Body.String(), `"contexts":{}`) {
+		t.Fatalf("空表应当 200 且 contexts 为空，实得 %d：%s", recorder.Code, recorder.Body.String())
+	}
+
+	recorder = httptest.NewRecorder()
+	put := httptest.NewRequest(http.MethodPut, "/contexts", strings.NewReader(`{"category":"course","text":"课程研发工具，展示待验证的课程"}`))
+	put.Header.Set("Authorization", "Bearer test")
+	server.Router().ServeHTTP(recorder, put)
+	if recorder.Code != http.StatusOK {
+		t.Fatalf("写语境应当 200，实得 %d：%s", recorder.Code, recorder.Body.String())
+	}
+
+	recorder = httptest.NewRecorder()
+	server.Router().ServeHTTP(recorder, httptest.NewRequest(http.MethodGet, "/contexts", nil))
+	if recorder.Code != http.StatusOK {
+		t.Fatalf("读语境应当 200，实得 %d", recorder.Code)
+	}
+	if !strings.Contains(recorder.Body.String(), "待验证") {
+		t.Fatalf("取回的语境不对：%s", recorder.Body.String())
+	}
+}
+
+func TestPutContextRequiresToken(t *testing.T) {
+	recorder := httptest.NewRecorder()
+	request := httptest.NewRequest(http.MethodPut, "/contexts", strings.NewReader(`{"category":"course","text":"随便写"}`))
+	newServer(t).Router().ServeHTTP(recorder, request)
+
+	if recorder.Code != http.StatusUnauthorized {
+		t.Fatalf("status = %d, want 401", recorder.Code)
+	}
+}

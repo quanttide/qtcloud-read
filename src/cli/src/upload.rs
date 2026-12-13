@@ -75,6 +75,30 @@ pub fn category(given: Option<&str>) -> String {
     }
 }
 
+/// 取这份文档的语用环境：它在谁的流程里、这一步拿它做什么。
+///
+/// 读不到就返回 None：语境是帮忙的，不是入场券，缺了照读，只是按屏幕上看到的猜。
+pub fn context(base: &str, category: &str) -> Option<String> {
+    let url = format!("{}/contexts", base.trim_end_matches('/'));
+    let response = ureq::AgentBuilder::new()
+        .timeout(std::time::Duration::from_secs(10))
+        .build()
+        .get(&url)
+        .call()
+        .ok()?;
+    #[derive(Deserialize)]
+    struct Body {
+        contexts: BTreeMap<String, String>,
+    }
+    let body: Body = response.into_json().ok()?;
+    let text = body.contexts.get(category)?.trim().to_string();
+    if text.is_empty() {
+        None
+    } else {
+        Some(text)
+    }
+}
+
 /// 上报的报文：分类、来源路径、三节输出。
 pub fn payload(category: &str, source: &str, frame: &Frame, stops: &Stops, terms: &Terms) -> Value {
     json!({

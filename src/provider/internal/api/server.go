@@ -1,6 +1,6 @@
 // Package api 挂路由。
 //
-// 现状两个资源：criteria（三层判据的正文）与 records（一次读取的三节输出）。
+// 三个资源：criteria（三层判据的正文）、contexts（每个分类的语用环境）、records（一次读取的三节输出）。
 package api
 
 import (
@@ -38,6 +38,8 @@ func (s *Server) Router() http.Handler {
 	mux.HandleFunc("GET /healthz", s.healthz)
 	mux.HandleFunc("GET /criteria", s.listCriteria)
 	mux.HandleFunc("GET /criteria/{layer}", s.getCriteria)
+	mux.HandleFunc("GET /contexts", s.listContexts)
+	mux.HandleFunc("PUT /contexts", s.putContext)
 	mux.HandleFunc("POST /records", s.createRecord)
 	mux.HandleFunc("GET /records", s.listRecords)
 	return mux

@@ -31,18 +31,38 @@ const STOPS_SCREEN: &str = "这份输出给一位正在定稿的作者看，他�
 const TERMS_SCREEN: &str = "这份输出给一位正在定稿的作者看，他要据此把界面上的叫法换成本行当的；换不换由他定。所以只指出哪些叫法不是本语境的既定叫法，不给改写建议。\n\n先定语域，各一句：这是什么页面（清单页、详情页、表单页、文档页）、给谁用、说的是哪个行当（网络课程、账号与接入、身份认证……）。\n\n再逐处看屏幕上的叫法：导航项、按钮、标题、提示语、空状态与报错。体裁和读者一确定，用哪些词就不再随作者：同一个动作、同一样东西在本行当已有名字，另起名字就是没按语境说话。这类地方读者不会当场停下，他顺着猜，猜错也不停，所以要单独指出。\n\n判据：这个叫法是不是本行当的既定说法。本组织自有的产品名与部件名（同一页前后一致用的那个）算既定叫法；是则不列。每条写四样：\n- 位置：屏幕位置，照上面给的区域与序号；\n- 原文：屏幕上写的字样，照抄；\n- 既定的写法：本行当对同一样东西的既有叫法；\n- 依据：哪个行当的哪条约定给了这个名字，一句话。\n\n输出 JSON：\n{\"体裁\": \"...\", \"读者\": \"...\", \"行当\": \"...\", \"称谓\": [{\"位置\": \"...\", \"原文\": \"...\", \"既定的写法\": \"...\", \"依据\": \"...\"}]}";
 
 /// 整篇一个判断：语域与言语行为站得对不对。
-pub fn frame(paragraphs: &[Paragraph], kind: Kind) -> Result<Frame, Error> {
-    complete(instruction(kind, FRAME, FRAME_SCREEN), &body(paragraphs))
+pub fn frame(paragraphs: &[Paragraph], kind: Kind, context: Option<&str>) -> Result<Frame, Error> {
+    complete(
+        &with_context(instruction(kind, FRAME, FRAME_SCREEN), context),
+        &body(paragraphs),
+    )
 }
 
 /// 读者读到哪里停下，缺什么。
-pub fn stops(paragraphs: &[Paragraph], kind: Kind) -> Result<Stops, Error> {
-    complete(instruction(kind, STOPS, STOPS_SCREEN), &body(paragraphs))
+pub fn stops(paragraphs: &[Paragraph], kind: Kind, context: Option<&str>) -> Result<Stops, Error> {
+    complete(
+        &with_context(instruction(kind, STOPS, STOPS_SCREEN), context),
+        &body(paragraphs),
+    )
 }
 
 /// 哪些称谓不是本语境的既定叫法。
-pub fn terms(paragraphs: &[Paragraph], kind: Kind) -> Result<Terms, Error> {
-    complete(instruction(kind, TERMS, TERMS_SCREEN), &body(paragraphs))
+pub fn terms(paragraphs: &[Paragraph], kind: Kind, context: Option<&str>) -> Result<Terms, Error> {
+    complete(
+        &with_context(instruction(kind, TERMS, TERMS_SCREEN), context),
+        &body(paragraphs),
+    )
+}
+
+/// 语用环境接在判据前面：先知道这份东西在谁的流程里，再判受话人。
+fn with_context(instruction: &str, context: Option<&str>) -> String {
+    match context {
+        Some(text) if !text.trim().is_empty() => format!(
+            "这份东西的语用环境，先照着它定读者与用途，不要凭下面的文字另猜：\n{}\n\n{instruction}",
+            text.trim()
+        ),
+        _ => instruction.to_string(),
+    }
 }
 
 fn instruction<'a>(kind: Kind, text: &'a str, screen: &'a str) -> &'a str {
