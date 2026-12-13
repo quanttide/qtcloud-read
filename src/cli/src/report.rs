@@ -12,6 +12,9 @@ pub struct Frame {
     pub tenor: String,
     #[serde(default)]
     pub mode: String,
+    /// 骨架判断：是从内容里长出来的，还是套上去的壳（伪穷举、硬凑并列）。
+    #[serde(rename = "框架", default)]
+    pub structure: String,
     #[serde(rename = "言语行为", default)]
     pub act: String,
     #[serde(rename = "应是", default)]
@@ -42,6 +45,9 @@ pub struct Stops {
 pub struct Stop {
     #[serde(rename = "位置", default)]
     pub at: String,
+    /// 停下来的因：缺信息，还是版面费劲。空着按缺信息读，不打印。
+    #[serde(rename = "因", default)]
+    pub cause: String,
     #[serde(rename = "缺什么", default)]
     pub missing: String,
     #[serde(rename = "当时以为", default)]
@@ -83,6 +89,7 @@ pub fn frame(frame: &Frame) -> String {
         clean(&frame.act),
         clean(&frame.act_should)
     ));
+    out.push_str(&format!("框架：{}\n", clean(&frame.structure)));
     out.push_str(&format!("判定：{}\n", clean(&frame.verdict)));
     for (index, evidence) in frame.evidence.iter().enumerate() {
         out.push('\n');
@@ -99,6 +106,10 @@ pub fn stops(stops: &Stops) -> String {
     for (index, stop) in stops.stops.iter().enumerate() {
         out.push('\n');
         out.push_str(&format!("{}  {}\n", index + 1, clean(&stop.at)));
+        let cause = clean(&stop.cause);
+        if !cause.is_empty() {
+            out.push_str(&format!("   因：{}\n", cause));
+        }
         out.push_str(&format!("   缺：{}\n", clean(&stop.missing)));
         out.push_str(&format!("   当时以为：{}\n", clean(&stop.assumed)));
     }

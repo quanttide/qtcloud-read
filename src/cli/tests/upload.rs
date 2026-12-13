@@ -28,6 +28,7 @@ fn payload_carries_product_source_and_three_sections() {
         field: "接入指南".to_string(),
         tenor: "受话人是接入方".to_string(),
         mode: "书面".to_string(),
+        structure: "结构成立".to_string(),
         act: "指导".to_string(),
         act_should: "指导".to_string(),
         verdict: "站得对".to_string(),
@@ -37,6 +38,7 @@ fn payload_carries_product_source_and_three_sections() {
         reader: "第一次接入的开发者".to_string(),
         stops: vec![Stop {
             at: "装/1（第 9 行）".to_string(),
+            cause: "缺信息".to_string(),
             missing: "版本怎么选".to_string(),
             assumed: "会给默认值".to_string(),
         }],
@@ -59,6 +61,8 @@ fn payload_carries_product_source_and_three_sections() {
     assert_eq!(body["source"], "docs/index.md");
     // 字段名跟判据里约定的 JSON 一致：中文键，别处照这个读
     assert_eq!(body["frame"]["判定"], "站得对");
+    assert_eq!(body["frame"]["框架"], "结构成立");
+    assert_eq!(body["stops"]["停下"][0]["因"], "缺信息");
     assert_eq!(body["stops"]["停下"][0]["缺什么"], "版本怎么选");
     assert_eq!(body["terms"]["称谓"][0]["既定的写法"], "resource server");
 }
