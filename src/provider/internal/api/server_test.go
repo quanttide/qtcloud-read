@@ -156,7 +156,7 @@ func TestContextRoundTrip(t *testing.T) {
 	}
 
 	recorder = httptest.NewRecorder()
-	put := httptest.NewRequest(http.MethodPut, "/contexts", strings.NewReader(`{"category":"course","text":"课程研发工具，展示待验证的课程"}`))
+	put := httptest.NewRequest(http.MethodPost, "/contexts", strings.NewReader(`{"category":"course","text":"课程研发工具，展示待验证的课程"}`))
 	put.Header.Set("Authorization", "Bearer test")
 	server.Router().ServeHTTP(recorder, put)
 	if recorder.Code != http.StatusOK {
@@ -175,7 +175,7 @@ func TestContextRoundTrip(t *testing.T) {
 
 func TestPutContextRequiresToken(t *testing.T) {
 	recorder := httptest.NewRecorder()
-	request := httptest.NewRequest(http.MethodPut, "/contexts", strings.NewReader(`{"category":"course","text":"随便写"}`))
+	request := httptest.NewRequest(http.MethodPost, "/contexts", strings.NewReader(`{"category":"course","text":"随便写"}`))
 	newServer(t).Router().ServeHTTP(recorder, request)
 
 	if recorder.Code != http.StatusUnauthorized {

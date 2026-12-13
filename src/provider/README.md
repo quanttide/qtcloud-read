@@ -11,7 +11,7 @@
 | GET | `/criteria/{layer}` | 一层判据正文（`layer`、`prompt`） | 否 |
 | POST | `/records` | 存一次读取结果，同一输入给同一个 `id` | 身份云 PAT |
 | GET | `/contexts` | 取全部语用环境（按分类挑） | 否 |
-| PUT | `/contexts` | 写一份语用环境（body 带 category 与 text） | 是 |
+| POST | `/contexts` | 写一份语用环境（body 带 category 与 text） | 是 |
 | GET | `/records?category=` | 按分类列已存的记录键 | 否 |
 
 判据放在服务端的理由：改一句判据要立刻生效，不该要求每个用的人重装 CLI。

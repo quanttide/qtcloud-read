@@ -39,7 +39,7 @@ func (s *Server) Router() http.Handler {
 	mux.HandleFunc("GET /criteria", s.listCriteria)
 	mux.HandleFunc("GET /criteria/{layer}", s.getCriteria)
 	mux.HandleFunc("GET /contexts", s.listContexts)
-	mux.HandleFunc("PUT /contexts", s.putContext)
+	mux.HandleFunc("POST /contexts", s.putContext)
 	mux.HandleFunc("POST /records", s.createRecord)
 	mux.HandleFunc("GET /records", s.listRecords)
 	return mux

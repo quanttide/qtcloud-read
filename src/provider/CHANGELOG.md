@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## v0.1.0-beta.6
+
+- 写语境改走 `POST /contexts`：网关对 `PUT` 报 `unauthorized method 'PUT'`，POST 是通的。
+
 ## v0.1.0-beta.5
 
 - 加语用环境：`contexts/<category>.md`，`GET /contexts` 一次取回全部（网关只转发固定路由，不给分类做路径参数）、`PUT /contexts` 要 PAT。这份东西在谁的流程里、这一步拿它做什么，属于语境，不该由读取器按屏幕文字去猜。

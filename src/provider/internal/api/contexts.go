@@ -41,7 +41,9 @@ func (s *Server) listContexts(w http.ResponseWriter, _ *http.Request) {
 	WriteJSON(w, map[string]any{"contexts": contexts}, http.StatusOK)
 }
 
-// putContext PUT /contexts：写一份语用环境，要认人。
+// putContext POST /contexts：写一份语用环境，要认人。
+//
+// 网关放行的方法里没有 PUT（报 unauthorized method 'PUT'），所以写操作走 POST。
 func (s *Server) putContext(w http.ResponseWriter, r *http.Request) {
 	if _, err := s.auth.UserInfo(r.Context(), r.Header.Get("Authorization")); err != nil {
 		writeAuthError(w, err)
