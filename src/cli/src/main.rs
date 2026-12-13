@@ -31,29 +31,29 @@ fn main() {
 }
 
 fn run(cli: &Cli) -> Result<(), qtcloud_read_cli::Error> {
-    let paragraphs = source::read(&cli.path)?;
+    let document = source::read(&cli.path)?;
+    let title = document.title.clone();
+    let paragraphs = document.paragraphs;
     if paragraphs.is_empty() {
         return Err(qtcloud_read_cli::Error::Empty(cli.path.clone()));
     }
-    let chars: usize = paragraphs.iter().map(|p| p.text.chars().count()).sum();
-    if paragraphs.len() < 2 || chars < 120 {
-        return Err(qtcloud_read_cli::Error::Thin {
-            paragraphs: paragraphs.len(),
-            chars,
-        });
+    // 屏幕上只有浏览器标签、没有正文：这是空白壳，不是写坏的页面，不该让模型凭标签编内容
+    if document.kind == source::Kind::Screen && paragraphs.len() <= 1 {
+        let title = title.unwrap_or_else(|| cli.path.clone());
+        return Err(qtcloud_read_cli::Error::Shell { title });
     }
 
     eprintln!("读完 {} 段，正在通读定篇", paragraphs.len());
-    let frame = reader::frame(&paragraphs)?;
+    let frame = reader::frame(&paragraphs, document.kind)?;
     print!("{}", report::frame(&frame));
 
     eprintln!("正在读停下来的地方");
-    let stops = reader::stops(&paragraphs)?;
+    let stops = reader::stops(&paragraphs, document.kind)?;
     println!();
     print!("{}", report::stops(&stops));
 
     eprintln!("正在读称谓");
-    let terms = reader::terms(&paragraphs)?;
+    let terms = reader::terms(&paragraphs, document.kind)?;
     println!();
     print!("{}", report::terms(&terms));
 

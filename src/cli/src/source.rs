@@ -1,6 +1,6 @@
 //! 把一份文档切成带位置的段落。
 //!
-//! 来的是本地文件或网址，格式是 Markdown 或 HTML：HTML 先转成 Markdown，再走同一条切段路。
+//! 来的是本地文件或网址。Markdown 按文章切段，HTML 按读者看到的屏幕顺序读（见 `view`）。
 //! 位置是读者能回去找的东西：标题路径加段落序号；本地文件另给行号。
 
 use std::fs;
@@ -13,25 +13,48 @@ pub struct Paragraph {
     pub text: String,
 }
 
-/// 文档的来路：本地文件或网址，Markdown 或 HTML。
-pub fn read(path: &str) -> Result<Vec<Paragraph>, Error> {
+/// 读到的是一篇文章还是屏幕上的一页，决定后面按哪套判据读。
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Kind {
+    Text,
+    Screen,
+}
+
+#[derive(Debug)]
+pub struct Document {
+    pub paragraphs: Vec<Paragraph>,
+    pub kind: Kind,
+    /// 浏览器标签上的标题，只有 HTML 有。
+    pub title: Option<String>,
+}
+
+/// 取正文：本地文件或网址，Markdown 按文章切段，HTML 按读者看到的屏幕顺序排。
+pub fn read(path: &str) -> Result<Document, Error> {
     if is_url(path) {
         let (text, is_html) = fetch(path)?;
-        return Ok(if is_html {
-            from_html(&text)
-        } else {
-            from_markdown(&text)
-        });
+        return Ok(document(&text, is_html));
     }
     let text = fs::read_to_string(path).map_err(|reason| Error::File {
         path: path.to_string(),
         reason: reason.to_string(),
     })?;
-    Ok(if looks_html(path, "") {
-        from_html(&text)
+    Ok(document(&text, looks_html(path, "")))
+}
+
+fn document(text: &str, is_html: bool) -> Document {
+    if is_html {
+        Document {
+            paragraphs: crate::view::view(text),
+            kind: Kind::Screen,
+            title: Some(crate::view::title(text)),
+        }
     } else {
-        from_markdown(&text)
-    })
+        Document {
+            paragraphs: from_markdown(text),
+            kind: Kind::Text,
+            title: None,
+        }
+    }
 }
 
 pub fn is_url(path: &str) -> bool {
@@ -69,11 +92,6 @@ fn looks_html(path: &str, content_type: &str) -> bool {
     lower.ends_with(".html") || lower.ends_with(".htm")
 }
 
-/// HTML 转成 Markdown 再切段；网址给不出行号，位置只到标题路径与段序。
-pub fn from_html(html: &str) -> Vec<Paragraph> {
-    from_text(&crate::html::to_markdown(html), false)
-}
-
 fn squash(text: &str) -> String {
     text.replace(['\u{b6}', '\u{200b}'], "")
         .split_whitespace()
@@ -94,10 +112,10 @@ struct Blocks {
 }
 
 pub fn from_markdown(markdown: &str) -> Vec<Paragraph> {
-    from_text(markdown, true)
+    from_text(markdown)
 }
 
-fn from_text(markdown: &str, lines: bool) -> Vec<Paragraph> {
+fn from_text(markdown: &str) -> Vec<Paragraph> {
     let mut blocks = Blocks::default();
     let mut buffer = String::new();
     let mut line = 0usize;
@@ -146,11 +164,7 @@ fn from_text(markdown: &str, lines: bool) -> Vec<Paragraph> {
     push(&mut blocks, &mut buffer, line);
 
     label(blocks.blocks, |path, count, line| {
-        if lines {
-            format!("{path}/{count}（第 {line} 行）")
-        } else {
-            format!("{path}/{count}")
-        }
+        format!("{path}/{count}（第 {line} 行）")
     })
 }
 
