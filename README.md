@@ -17,8 +17,11 @@ cargo install --path src/cli
 
 ```bash
 qtcloud-read docs/index.md
-qtcloud-read docs/index.md --record                            # 顺带记到数据面，归 default
-qtcloud-read docs/index.md --record --category quanttide-auth-toolkit
+qtcloud-read https://example.com/guide.html
+qtcloud-read docs/index.md
+qtcloud-read https://example.com/guide.html --record                            # 顺带记到数据面，归 default
+qtcloud-read docs/index.md
+qtcloud-read https://example.com/guide.html --record --category quanttide-auth-toolkit
 ```
 
 输出三节。
@@ -30,6 +33,10 @@ qtcloud-read docs/index.md --record --category quanttide-auth-toolkit
 **称谓**：先一句定语域（体裁、读者、行当），然后逐条列不是本语境既定叫法的称谓——位置、原文、行当里的既定写法、依据。
 
 三节都只描述状态，不评价好坏、不给改法、不排轻重。分三次调用：一次通读定篇，一次以读者身份走一遍，一次以从业者身份对一遍称谓。
+
+## 读什么
+
+本地 Markdown、本地 HTML、网址（`http(s)://`）都行。HTML 先转成 Markdown 再切段，两种格式走同一条路。单页应用的 HTML 里没有正文，取到的段数太少会直接说「不判」，不凭标题编内容。
 
 ## 上报
 

@@ -1,6 +1,7 @@
-//! 把一份 Markdown 切成带位置的段落。
+//! 把一份文档切成带位置的段落。
 //!
-//! 位置是读者能回去找的东西：标题路径加段落序号，另给行号。
+//! 来的是本地文件或网址，格式是 Markdown 或 HTML：HTML 先转成 Markdown，再走同一条切段路。
+//! 位置是读者能回去找的东西：标题路径加段落序号；本地文件另给行号。
 
 use std::fs;
 
@@ -12,12 +13,65 @@ pub struct Paragraph {
     pub text: String,
 }
 
+/// 文档的来路：本地文件或网址，Markdown 或 HTML。
 pub fn read(path: &str) -> Result<Vec<Paragraph>, Error> {
-    let markdown = fs::read_to_string(path).map_err(|reason| Error::File {
+    if is_url(path) {
+        let (text, is_html) = fetch(path)?;
+        return Ok(if is_html {
+            from_html(&text)
+        } else {
+            from_markdown(&text)
+        });
+    }
+    let text = fs::read_to_string(path).map_err(|reason| Error::File {
         path: path.to_string(),
         reason: reason.to_string(),
     })?;
-    Ok(from_markdown(&markdown))
+    Ok(if looks_html(path, "") {
+        from_html(&text)
+    } else {
+        from_markdown(&text)
+    })
+}
+
+pub fn is_url(path: &str) -> bool {
+    path.starts_with("http://") || path.starts_with("https://")
+}
+
+fn fetch(url: &str) -> Result<(String, bool), Error> {
+    let agent = ureq::AgentBuilder::new()
+        .timeout(std::time::Duration::from_secs(20))
+        .build();
+    let response = agent.get(url).call().map_err(|error| match error {
+        ureq::Error::Status(code, _) => Error::Fetch {
+            url: url.to_string(),
+            reason: format!("HTTP {code}"),
+        },
+        other => Error::Fetch {
+            url: url.to_string(),
+            reason: other.to_string(),
+        },
+    })?;
+    let content_type = response.header("content-type").unwrap_or("").to_string();
+    let text = response.into_string().map_err(|error| Error::Fetch {
+        url: url.to_string(),
+        reason: error.to_string(),
+    })?;
+    Ok((text, looks_html(url, &content_type)))
+}
+
+/// 是不是 HTML：先看 Content-Type，再看扩展名。
+fn looks_html(path: &str, content_type: &str) -> bool {
+    if content_type.to_ascii_lowercase().contains("text/html") {
+        return true;
+    }
+    let lower = path.to_ascii_lowercase();
+    lower.ends_with(".html") || lower.ends_with(".htm")
+}
+
+/// HTML 转成 Markdown 再切段；网址给不出行号，位置只到标题路径与段序。
+pub fn from_html(html: &str) -> Vec<Paragraph> {
+    from_text(&crate::html::to_markdown(html), false)
 }
 
 fn squash(text: &str) -> String {
@@ -40,6 +94,10 @@ struct Blocks {
 }
 
 pub fn from_markdown(markdown: &str) -> Vec<Paragraph> {
+    from_text(markdown, true)
+}
+
+fn from_text(markdown: &str, lines: bool) -> Vec<Paragraph> {
     let mut blocks = Blocks::default();
     let mut buffer = String::new();
     let mut line = 0usize;
@@ -88,7 +146,11 @@ pub fn from_markdown(markdown: &str) -> Vec<Paragraph> {
     push(&mut blocks, &mut buffer, line);
 
     label(blocks.blocks, |path, count, line| {
-        format!("{path}/{count}（第 {line} 行）")
+        if lines {
+            format!("{path}/{count}（第 {line} 行）")
+        } else {
+            format!("{path}/{count}")
+        }
     })
 }
 

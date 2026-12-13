@@ -35,6 +35,13 @@ fn run(cli: &Cli) -> Result<(), qtcloud_read_cli::Error> {
     if paragraphs.is_empty() {
         return Err(qtcloud_read_cli::Error::Empty(cli.path.clone()));
     }
+    let chars: usize = paragraphs.iter().map(|p| p.text.chars().count()).sum();
+    if paragraphs.len() < 2 || chars < 120 {
+        return Err(qtcloud_read_cli::Error::Thin {
+            paragraphs: paragraphs.len(),
+            chars,
+        });
+    }
 
     eprintln!("读完 {} 段，正在通读定篇", paragraphs.len());
     let frame = reader::frame(&paragraphs)?;
