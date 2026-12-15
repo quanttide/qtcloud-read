@@ -17,12 +17,22 @@ import (
 func newServer(t *testing.T) *Server {
 	t.Helper()
 	auth := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path != "/userinfo" || r.Header.Get("Authorization") != "Bearer test" {
-			w.WriteHeader(http.StatusUnauthorized)
+		if r.URL.Path != "/userinfo" {
+			w.WriteHeader(http.StatusNotFound)
 			return
 		}
-		w.Header().Set("Content-Type", "application/json")
-		_, _ = w.Write([]byte(`{"sub":"tester"}`))
+		switch r.Header.Get("Authorization") {
+		case "Bearer test":
+			w.Header().Set("Content-Type", "application/json")
+			_, _ = w.Write([]byte(`{"sub":"tester"}`))
+		case "Bearer revoked":
+			w.WriteHeader(http.StatusUnauthorized)
+			_, _ = w.Write([]byte(`{"error":"token_revoked"}`))
+		case "Bearer upstream":
+			w.WriteHeader(http.StatusInternalServerError)
+		default:
+			w.WriteHeader(http.StatusUnauthorized)
+		}
 	}))
 	t.Cleanup(auth.Close)
 
@@ -130,6 +140,61 @@ func TestCreateRecordRequiresToken(t *testing.T) {
 	}
 	if response.Error.Code != "authorization_required" {
 		t.Fatalf("code = %q", response.Error.Code)
+	}
+	if challenge := recorder.Header().Get("WWW-Authenticate"); challenge != identity.ChallengeNoCredentials {
+		t.Fatalf("WWW-Authenticate = %q, want %q", challenge, identity.ChallengeNoCredentials)
+	}
+}
+
+func TestCreateRecordRejectsRevokedToken(t *testing.T) {
+	body := `{"category":"quanttide-auth","source":"docs/index.md"}`
+	recorder := httptest.NewRecorder()
+	request := httptest.NewRequest(http.MethodPost, "/records", strings.NewReader(body))
+	request.Header.Set("Authorization", "Bearer revoked")
+	newServer(t).Router().ServeHTTP(recorder, request)
+
+	if recorder.Code != http.StatusUnauthorized {
+		t.Fatalf("status = %d, want 401", recorder.Code)
+	}
+	var response struct {
+		Error struct {
+			Code string `json:"code"`
+		} `json:"error"`
+	}
+	if err := json.NewDecoder(recorder.Body).Decode(&response); err != nil {
+		t.Fatalf("decode: %v", err)
+	}
+	if response.Error.Code != "token_revoked" {
+		t.Fatalf("code = %q", response.Error.Code)
+	}
+	if challenge := recorder.Header().Get("WWW-Authenticate"); challenge != identity.ChallengeRevoked {
+		t.Fatalf("WWW-Authenticate = %q, want %q", challenge, identity.ChallengeRevoked)
+	}
+}
+
+func TestCreateRecordMapsUpstreamFailureTo502(t *testing.T) {
+	body := `{"category":"quanttide-auth","source":"docs/index.md"}`
+	recorder := httptest.NewRecorder()
+	request := httptest.NewRequest(http.MethodPost, "/records", strings.NewReader(body))
+	request.Header.Set("Authorization", "Bearer upstream")
+	newServer(t).Router().ServeHTTP(recorder, request)
+
+	if recorder.Code != http.StatusBadGateway {
+		t.Fatalf("status = %d, want 502", recorder.Code)
+	}
+	var response struct {
+		Error struct {
+			Code string `json:"code"`
+		} `json:"error"`
+	}
+	if err := json.NewDecoder(recorder.Body).Decode(&response); err != nil {
+		t.Fatalf("decode: %v", err)
+	}
+	if response.Error.Code != "auth_upstream_unavailable" {
+		t.Fatalf("code = %q", response.Error.Code)
+	}
+	if challenge := recorder.Header().Get("WWW-Authenticate"); challenge != "" {
+		t.Fatalf("502 不该带 WWW-Authenticate，实得 %q", challenge)
 	}
 }
 

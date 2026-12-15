@@ -37,3 +37,10 @@ func TestLoadReadsEnv(t *testing.T) {
 		t.Fatalf("LogFormat = %q, want json", cfg.LogFormat)
 	}
 }
+
+func TestAuthBase(t *testing.T) {
+	cfg := Config{APIBaseURL: "https://api.quanttide.com/"}
+	if got := cfg.AuthBase(); got != "https://api.quanttide.com/qtcloud-auth" {
+		t.Fatalf("AuthBase = %q", got)
+	}
+}
