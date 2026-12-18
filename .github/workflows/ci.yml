@@ -65,3 +65,5 @@ jobs:
         run: npm test
       - name: build
         run: npm run build:weapp
+      - name: build h5
+        run: npm run build:h5

@@ -2,6 +2,19 @@
 
 本子包（`src/lite`）的版本变更；仓库级大变更才进根 CHANGELOG。发布打 tag `lite/vX.Y.Z`。
 
+## [Unreleased]
+
+### 新增
+
+- H5 静态站构建：`npm run build:h5`（Taro H5 配置、`TARO_APP_API_BASE` 注入、移动端 rem 自适应 + 桌面端固定阅读列宽），上线地址 https://lite.read.cloud.quanttide.com/
+- 线上部署链路：`lite/**` tag → Terraform（OSS 桶 `qtcloud-read-lite` / CDN / DNS `lite.read.cloud` / 私有回源 / 根路径改写 / 强制 HTTPS）→ 构建 H5 上传 OSS → 刷新 CDN；微信小程序上传保留为同工作流可选 job
+- CI `lite` 作业增加 H5 构建
+
+### 变更
+
+- 应用标题改为通用的「双语词汇学习」，样式补齐 H5 正文基线与桌面端居中列宽
+- `manifests/terraform` 增加 `lite.tf` 与 lite 桶 / 域名变量，纳入远端状态
+
 ## [0.1.0-alpha.2] - 2026-12-18
 
 ### 新增

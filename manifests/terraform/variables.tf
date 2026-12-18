@@ -44,3 +44,15 @@ variable "fc_timeout" {
   type        = number
   default     = 30
 }
+
+variable "oss_lite_bucket" {
+  description = "lite 静态站分发桶（Taro H5 构建产物）"
+  type        = string
+  default     = "qtcloud-read-lite"
+}
+
+variable "lite_cdn_domain" {
+  description = "lite 静态站 CDN 域名"
+  type        = string
+  default     = "lite.read.cloud.quanttide.com"
+}

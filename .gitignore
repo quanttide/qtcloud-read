@@ -1,2 +1,6 @@
 /target
 /src/cli/target
+
+# terraform locally initialized provider cache / plans
+manifests/terraform/.terraform/
+manifests/terraform/tfplan*

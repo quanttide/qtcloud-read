@@ -1,11 +1,35 @@
-page {
+page,
+body {
   background: #F8FAFC;
   color: #172033;
   font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
   line-height: 1.65;
   font-size: 30px;
+  margin: 0;
 }
 
 view, text, input, textarea, button {
   box-sizing: border-box;
+}
+
+/* H5 桌面端：Taro 默认按 750 设计宽把根字号拉到 40px，超过手机宽度后收回成固定阅读列宽 */
+@media screen and (min-width: 520PX) {
+  html {
+    font-size: 24PX !important;
+  }
+
+  body {
+    background: #EEF2F7;
+  }
+
+  .app {
+    max-width: 480PX;
+    margin: 0 auto;
+    box-shadow: 0 0 0 1PX #E5EAF0;
+  }
+
+  .bottom-nav {
+    max-width: 480PX;
+    margin: 0 auto;
+  }
 }

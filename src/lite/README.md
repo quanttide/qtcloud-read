@@ -1,6 +1,8 @@
 # lite
 
-量潮阅读云的微信小程序，基于 Taro 4、React 与 TypeScript，构建产物输出到 `dist/`，由微信开发者工具导入运行。定位是**双语词汇学习工作台**：课程内容内置打包，学习进度按课程隔离，答题、知识解析、错题本、学习统计与本地存档都在端内完成。当前内置课程为「国际贸易理论与实务」（11 章 / 197 个词条）。
+量潮阅读云的词汇学习小程序，基于 Taro 4、React 与 TypeScript，同时构建 **H5 静态站**与**微信小程序**。定位是**双语词汇学习工作台**：课程内容内置打包，学习进度按课程隔离，答题、知识解析、错题本、学习统计与本地存档都在端内完成。当前内置课程为「国际贸易理论与实务」（11 章 / 197 个词条）。
+
+在线地址：https://lite.read.cloud.quanttide.com/
 
 ## 页面
 
@@ -19,8 +21,10 @@
 npm install          # 首次安装依赖
 npm run typecheck    # 类型检查
 npm test             # 纯逻辑测试（课程构建、迁移、隔离与存档码）
-npm run dev:weapp    # 监听构建
-npm run build:weapp  # 构建产物到 dist/
+npm run dev:weapp    # 监听构建小程序
+npm run build:weapp  # 小程序产物到 dist/
+npm run dev:h5       # 监听构建 H5
+npm run build:h5     # H5 静态站产物到 dist/
 ```
 
 ## 课程结构
@@ -45,10 +49,14 @@ npm run build:weapp  # 构建产物到 dist/
 
 ## 发布（CI）
 
-`.github/workflows/deploy-lite.yml` 在推送 `lite/v*` 形式的 tag（如 `lite/v0.1.0-alpha.2`）时自动执行 `npm ci`、`npm run typecheck`、`npm run build:weapp`，再由 `scripts/upload.js` 调用 miniprogram-ci 上传体验版；也可在 Actions 页面手动触发并指定版本号。未配置 `MINIPROGRAM_*` secrets 时仍执行构建、跳过上传。
+`.github/workflows/deploy-lite.yml` 在推送 `lite/**` 形式的 tag（如 `lite/v0.1.0-alpha.2`）时执行：
 
-需在仓库 Secrets 配置 `MINIPROGRAM_PRIVATE_KEY`（公众平台「开发设置」下载的密钥文件全文）、`MINIPROGRAM_APPID`、`MINIPROGRAM_ROBOT`（可选，1-30，默认 1）。若公众平台开启了 IP 白名单需关闭，因 GitHub Actions 出口 IP 不固定。
+1. Terraform 只应用 lite 站点资源（`manifests/terraform/lite.tf`：OSS 桶 `qtcloud-read-lite`、CDN `lite.read.cloud.quanttide.com`、私有回源、无扩展名路径改写、强制 HTTPS、DNS CNAME）；
+2. 构建 H5 静态站并上传 OSS（固定文件名产物统一 `Cache-Control: no-cache`），刷新 CDN；也可在 Actions 页面手动触发并指定小程序上传版本号；
+3. 构建 weapp 产物并由 `scripts/upload.js` 调用 miniprogram-ci 上传体验版；未配置 `MINIPROGRAM_*` secrets 时仍执行构建、跳过上传。
 
-日常推送走 `.github/workflows/ci.yml`：provider / cli / lite 三套检查与构建（lite 含 `npm test`）。
+需在仓库 Secrets 配置 `ALIYUN_ACCESS_KEY_ID` / `ALIYUN_ACCESS_KEY_SECRET`（Terraform + OSS 上传 + CDN 刷新，provider 部署共用）；小程序上传另需 `MINIPROGRAM_PRIVATE_KEY`（公众平台「开发设置」下载的密钥文件全文）、`MINIPROGRAM_APPID`、`MINIPROGRAM_ROBOT`（可选，1-30，默认 1）。证书为 acme.sh 单域名证书，续期自动重绑 CDN，脚本 `~/.acme.sh/deploy-cdn-cert-read-cloud-lite.sh`；若公众平台开启了 IP 白名单需关闭，因 GitHub Actions 出口 IP 不固定。
+
+日常推送走 `.github/workflows/ci.yml`：provider / cli / lite 三套检查与构建（lite 含 `npm test`、weapp 与 H5 构建）。
 
 按子包惯例打 tag：`lite/vX.Y.Z`；子包版本见本目录 [`CHANGELOG.md`](CHANGELOG.md)，仓库级变更才进根 CHANGELOG。
