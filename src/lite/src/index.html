@@ -9,7 +9,7 @@
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
     font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Segoe UI", sans-serif;
-    font-size: 15px; line-height: 1.75; color: #1d2430; background: #fff;
+    font-size: 15px; line-height: 1.75; color: #1d2430; background: #fff; overflow-wrap: anywhere;
   }
   .wrap { max-width: 680px; margin: 0 auto; padding: 0 20px; }
 
@@ -37,7 +37,8 @@
   .cmp-label { font-size: 12px; color: #6b7280; margin-bottom: 2px; }
   .cmp-value { font-size: 15px; font-weight: 600; }
   .cmp-value.mine { color: #b42318; }
-  .cmp-value.correct { color: #0f7a3d; }
+  .cmp.correct { background: #f4fbf6; border-radius: 8px; padding: 10px 12px; }
+  .cmp-value.correct { color: #0f7a3d; font-size: 16px; }
 
   .rule { border: 0; border-top: 1px solid #e7e9ee; margin: 28px 0; }
 
@@ -78,6 +79,7 @@
   .footbar { border-top: 1px solid #e7e9ee; }
   .footbar-inner { padding-top: 16px; padding-bottom: 20px; display: flex; justify-content: space-between; align-items: center; }
   .foot-label { font-size: 13px; color: #6b7280; font-variant-numeric: tabular-nums; }
+  .foot-left { display: flex; align-items: center; gap: 10px; }
   .foot-actions { display: flex; gap: 12px; }
   .nav-mobile { display: none; }
   .btn { font-family: inherit; font-size: 14px; padding: 9px 18px; border-radius: 8px; border: 1px solid #d9dde3; background: #fff; color: #4b5563; cursor: pointer; }
@@ -130,7 +132,7 @@
         <p class="cmp-label">你的答案</p>
         <p class="cmp-value mine">B · 新贸易保护主义</p>
       </div>
-      <div class="cmp">
+      <div class="cmp correct">
         <p class="cmp-label">正确答案</p>
         <p class="cmp-value correct">D · 超保护贸易主义</p>
       </div>
@@ -180,15 +182,6 @@
         <p class="opt-en">Marginal Propensity to Consume</p>
         <p class="opt-note">属于消费经济学概念。</p>
       </li>
-      <li class="opt">
-        <div class="opt-head">
-          <span class="opt-letter">D</span>
-          <span class="opt-name">超保护贸易主义</span>
-          <span class="opt-badges"><span class="pill pill-correct">正确答案</span></span>
-        </div>
-        <p class="opt-en">Ultra-Protectionism</p>
-        <p class="opt-note">与题干术语完全对应。</p>
-      </li>
     </ul>
   </section>
 
@@ -214,7 +207,10 @@
 
 <footer class="footbar">
   <div class="wrap footbar-inner">
-    <span class="foot-label">已完成 8 / 20</span>
+    <div class="foot-left">
+      <span class="foot-label">已完成 8 / 20</span>
+      <span class="pill pill-neutral">演示</span>
+    </div>
     <div class="foot-actions nav-desktop">
       <button type="button" class="btn" data-demo>上一题</button>
       <button type="button" class="btn btn-primary" data-demo>下一题</button>
