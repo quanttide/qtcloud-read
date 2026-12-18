@@ -45,7 +45,7 @@ npm run build:weapp  # 构建产物到 dist/
 
 ## 发布（CI）
 
-`.github/workflows/deploy-lite.yml` 在推送 `lite/v*` 形式的 tag（如 `lite/v0.2.0`）时自动执行 `npm ci`、`npm run typecheck`、`npm run build:weapp`，再由 `scripts/upload.js` 调用 miniprogram-ci 上传体验版；也可在 Actions 页面手动触发并指定版本号。未配置 `MINIPROGRAM_*` secrets 时仍执行构建、跳过上传。
+`.github/workflows/deploy-lite.yml` 在推送 `lite/v*` 形式的 tag（如 `lite/v0.1.0-alpha.1`）时自动执行 `npm ci`、`npm run typecheck`、`npm run build:weapp`，再由 `scripts/upload.js` 调用 miniprogram-ci 上传体验版；也可在 Actions 页面手动触发并指定版本号。未配置 `MINIPROGRAM_*` secrets 时仍执行构建、跳过上传。
 
 需在仓库 Secrets 配置 `MINIPROGRAM_PRIVATE_KEY`（公众平台「开发设置」下载的密钥文件全文）、`MINIPROGRAM_APPID`、`MINIPROGRAM_ROBOT`（可选，1-30，默认 1）。若公众平台开启了 IP 白名单需关闭，因 GitHub Actions 出口 IP 不固定。
 
