@@ -27,20 +27,20 @@
   .bar { height: 4px; background: #eef0f4; border-radius: 999px; overflow: hidden; }
   .bar-fill { height: 100%; background: #3563e9; border-radius: 999px; }
 
-  .q-card { margin-top: 28px; border: 1px solid #e7e9ee; border-radius: 12px; padding: 22px 24px; }
+  .q-card { margin-top: 28px; }
   .q-meta { display: flex; align-items: center; gap: 10px; font-size: 13px; color: #6b7280; margin-bottom: 8px; }
   .q-card h1 { font-size: 20px; font-weight: 700; line-height: 1.4; margin-bottom: 10px; }
   .stem { font-size: 15px; }
   .stem .en { font-weight: 600; }
 
-  .compare { margin-top: 18px; display: flex; flex-direction: column; gap: 14px; }
+  .compare { margin-top: 18px; padding-top: 16px; border-top: 1px solid #e7e9ee; display: flex; flex-direction: column; gap: 14px; }
   .cmp-label { font-size: 12px; color: #6b7280; margin-bottom: 2px; }
   .cmp-value { font-size: 15px; font-weight: 600; }
-  .cmp-value.mine { color: #b42318; }
-  .cmp.correct { background: #f4fbf6; border-radius: 8px; padding: 10px 12px; }
-  .cmp-value.correct { color: #0f7a3d; font-size: 16px; }
+  .cmp-value.mine { color: #b42318; font-weight: 500; }
+  .cmp-value.correct { color: #0f7a3d; }
 
   .rule { border: 0; border-top: 1px solid #e7e9ee; margin: 28px 0; }
+  .rule-level { border-top-width: 2px; }
 
   .sec h2 { font-size: 16px; font-weight: 600; margin-bottom: 12px; }
 
@@ -95,9 +95,6 @@
   @media (max-width: 640px) {
     .topbar { display: none; }
     main { padding-top: 20px; }
-    .q-card { margin-top: 24px; border: 0; border-radius: 0; padding: 0; }
-    .compare { border-top: 1px solid #e7e9ee; padding-top: 16px; margin-top: 16px; }
-    .rule-level { border-top-width: 2px; }
     .opt-en, .opt-note { padding-left: 0; }
     .memo-head .diamond { order: -1; margin-left: 0; margin-right: 8px; }
     .nav-desktop { display: none; }
@@ -122,7 +119,7 @@
   </div>
   <div class="bar"><div class="bar-fill" style="width: 40%"></div></div>
 
-  <!-- 题目结果区域：QuestionContext + AnswerComparison -->
+  <!-- 题目结果区域 QuestionResult：QuestionContext + AnswerComparison -->
   <section class="q-card" aria-label="题目与作答结果">
     <p class="q-meta">单选题 <span class="pill pill-wrong">回答错误</span></p>
     <h1>超保护贸易主义</h1>
@@ -132,7 +129,7 @@
         <p class="cmp-label">你的答案</p>
         <p class="cmp-value mine">B · 新贸易保护主义</p>
       </div>
-      <div class="cmp correct">
+      <div class="cmp">
         <p class="cmp-label">正确答案</p>
         <p class="cmp-value correct">D · 超保护贸易主义</p>
       </div>
@@ -141,12 +138,12 @@
 
   <hr class="rule rule-level">
 
-  <!-- 解析主体：AnswerExplanation + OptionExplanations -->
+  <!-- 解析主体 Explanation：AnswerExplanation + OptionExplanations -->
   <section class="sec" aria-labelledby="why-h">
     <h2 id="why-h">为什么正确答案是 D？</h2>
     <div class="explain">
-      <p class="core">Ultra-Protectionism 的规范中文译名是“超保护贸易主义”。</p>
-      <p class="sub">核心在于英文术语与中文经济学概念的对应关系。</p>
+      <p class="core">Ultra-Protectionism 对应超保护贸易主义。</p>
+      <p class="sub">它强调通过更强的贸易保护措施维护本国产业，并以争夺国际市场为政策目标。</p>
     </div>
   </section>
 
@@ -187,14 +184,14 @@
 
   <hr class="rule rule-level">
 
-  <!-- 延伸阅读：KnowledgeSummary -->
+  <!-- 延伸阅读 KnowledgeSummary -->
   <section class="sec" aria-labelledby="memo-h">
     <div class="memo-head">
       <h2 id="memo-h">需要记住</h2>
       <span class="diamond" aria-hidden="true">◇</span>
     </div>
     <p class="memo-term">超保护贸易主义</p>
-    <p class="memo-text">保护对象从幼稚工业扩展到垄断工业，以争夺国际市场为政策目标。</p>
+    <p class="memo-text">它是一种以强力贸易保护为手段的贸易政策思想。理解这一概念时，需要区分一般贸易保护措施、新贸易保护主义与超保护贸易主义之间的差异。</p>
     <p class="related-label">相关知识</p>
     <p class="related-links">
       <a href="#" data-demo>Section 301</a><span class="sep">·</span><a href="#" data-demo>Smoot-Hawley Tariff Act</a>
