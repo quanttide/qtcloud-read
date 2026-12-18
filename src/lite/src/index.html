@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>答题解析 · 量潮课程</title>
+<!-- 按 docs/api-references/lite.md 规格改版：以题目为中心的解析阅读页；演示数据，未接后端 -->
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Segoe UI", sans-serif;
+    font-size: 15px; line-height: 1.75; color: #1d2430; background: #fff;
+  }
+  .wrap { max-width: 680px; margin: 0 auto; padding: 0 20px; }
+
+  .topbar { border-bottom: 1px solid #e7e9ee; }
+  .topbar-inner { display: flex; justify-content: space-between; align-items: baseline; padding-top: 14px; padding-bottom: 14px; }
+  .brand { font-size: 15px; font-weight: 600; }
+  .chapter { font-size: 13px; color: #6b7280; }
+
+  main { padding-top: 24px; padding-bottom: 56px; }
+
+  .progress-row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
+  .back-link { font-size: 14px; color: #3563e9; text-decoration: none; }
+  .back-link:hover { text-decoration: underline; }
+  .progress-label { font-size: 13px; color: #6b7280; font-variant-numeric: tabular-nums; }
+  .bar { height: 4px; background: #eef0f4; border-radius: 999px; overflow: hidden; }
+  .bar-fill { height: 100%; background: #3563e9; border-radius: 999px; }
+
+  .q-card { margin-top: 28px; border: 1px solid #e7e9ee; border-radius: 12px; padding: 22px 24px; }
+  .q-meta { display: flex; align-items: center; gap: 10px; font-size: 13px; color: #6b7280; margin-bottom: 8px; }
+  .q-card h1 { font-size: 20px; font-weight: 700; line-height: 1.4; margin-bottom: 10px; }
+  .stem { font-size: 15px; }
+  .stem .en { font-weight: 600; }
+
+  .compare { margin-top: 18px; display: flex; flex-direction: column; gap: 14px; }
+  .cmp-label { font-size: 12px; color: #6b7280; margin-bottom: 2px; }
+  .cmp-value { font-size: 15px; font-weight: 600; }
+  .cmp-value.mine { color: #b42318; }
+  .cmp-value.correct { color: #0f7a3d; }
+
+  .rule { border: 0; border-top: 1px solid #e7e9ee; margin: 28px 0; }
+
+  .sec h2 { font-size: 16px; font-weight: 600; margin-bottom: 12px; }
+
+  .explain .core { font-size: 15px; font-weight: 500; }
+  .explain .sub { margin-top: 8px; font-size: 14px; color: #556070; }
+
+  .optlist { list-style: none; }
+  .opt { padding: 14px 0; }
+  .opt + .opt { border-top: 1px solid #eef0f3; }
+  .opt-head { display: flex; align-items: center; gap: 10px; }
+  .opt-letter { flex: none; width: 20px; height: 20px; border-radius: 5px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; background: #f1f2f5; color: #4b5563; }
+  .opt-name { font-size: 15px; font-weight: 600; }
+  .opt-badges { margin-left: auto; }
+  .pill { display: inline-block; font-size: 12px; line-height: 1; padding: 4px 9px; border-radius: 999px; white-space: nowrap; }
+  .pill-wrong { color: #b42318; background: #fdecec; }
+  .pill-mine { color: #2952cc; background: #e9effc; }
+  .pill-correct { color: #0f7a3d; background: #e5f5ec; }
+  .opt-en { margin-top: 4px; padding-left: 30px; font-size: 14px; color: #556070; }
+  .opt-note { padding-left: 30px; font-size: 14px; color: #556070; }
+
+  .memo-head { display: flex; align-items: center; }
+  .memo-head h2 { margin-bottom: 12px; }
+  .memo-head .diamond { margin-left: auto; color: #3563e9; font-size: 14px; }
+  .memo-term { font-size: 15px; font-weight: 600; }
+  .memo-text { margin-top: 4px; font-size: 14px; color: #556070; }
+  .related-label { margin-top: 16px; margin-bottom: 6px; font-size: 13px; color: #6b7280; }
+  .related-links { font-size: 14px; }
+  .related-links a { color: #3563e9; text-decoration: none; }
+  .related-links a:hover { text-decoration: underline; }
+  .related-links .sep { color: #9aa1ac; margin: 0 8px; }
+
+  .more { margin-top: 26px; }
+  .btn-ghost { font-family: inherit; font-size: 14px; padding: 9px 16px; border-radius: 8px; border: 1px solid #d9dde3; background: #fff; color: #4b5563; cursor: pointer; }
+  .btn-ghost:hover { background: #f6f7f9; }
+
+  .footbar { border-top: 1px solid #e7e9ee; }
+  .footbar-inner { padding-top: 16px; padding-bottom: 20px; display: flex; justify-content: space-between; align-items: center; }
+  .foot-label { font-size: 13px; color: #6b7280; font-variant-numeric: tabular-nums; }
+  .foot-actions { display: flex; gap: 12px; }
+  .nav-mobile { display: none; }
+  .btn { font-family: inherit; font-size: 14px; padding: 9px 18px; border-radius: 8px; border: 1px solid #d9dde3; background: #fff; color: #4b5563; cursor: pointer; }
+  .btn:hover { background: #f6f7f9; }
+  .btn-primary { background: #3563e9; border-color: #3563e9; color: #fff; }
+  .btn-primary:hover { background: #2b54cf; }
+
+  :focus-visible { outline: 2px solid #3563e9; outline-offset: 2px; }
+
+  .toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%) translateY(8px); background: #1d2430; color: #fff; font-size: 13px; padding: 9px 16px; border-radius: 8px; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 640px) {
+    .topbar { display: none; }
+    main { padding-top: 20px; }
+    .q-card { margin-top: 24px; border: 0; border-radius: 0; padding: 0; }
+    .compare { border-top: 1px solid #e7e9ee; padding-top: 16px; margin-top: 16px; }
+    .rule-level { border-top-width: 2px; }
+    .opt-en, .opt-note { padding-left: 0; }
+    .memo-head .diamond { order: -1; margin-left: 0; margin-right: 8px; }
+    .nav-desktop { display: none; }
+    .nav-mobile { display: flex; }
+    .nav-mobile .btn { flex: 1; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <span class="brand">量潮课程</span>
+    <span class="chapter">第 2 章 · 贸易政策</span>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="progress-row">
+    <a href="#" class="back-link" data-demo>← 返回练习</a>
+    <span class="progress-label">第 08 题 / 共 20 题</span>
+  </div>
+  <div class="bar"><div class="bar-fill" style="width: 40%"></div></div>
+
+  <!-- 题目结果区域：QuestionContext + AnswerComparison -->
+  <section class="q-card" aria-label="题目与作答结果">
+    <p class="q-meta">单选题 <span class="pill pill-wrong">回答错误</span></p>
+    <h1>超保护贸易主义</h1>
+    <p class="stem">下列中文译名中，哪一项是国际贸易理论术语 <span class="en">Ultra-Protectionism</span> 的规范中文译名？</p>
+    <div class="compare">
+      <div class="cmp">
+        <p class="cmp-label">你的答案</p>
+        <p class="cmp-value mine">B · 新贸易保护主义</p>
+      </div>
+      <div class="cmp">
+        <p class="cmp-label">正确答案</p>
+        <p class="cmp-value correct">D · 超保护贸易主义</p>
+      </div>
+    </div>
+  </section>
+
+  <hr class="rule rule-level">
+
+  <!-- 解析主体：AnswerExplanation + OptionExplanations -->
+  <section class="sec" aria-labelledby="why-h">
+    <h2 id="why-h">为什么正确答案是 D？</h2>
+    <div class="explain">
+      <p class="core">Ultra-Protectionism 的规范中文译名是“超保护贸易主义”。</p>
+      <p class="sub">核心在于英文术语与中文经济学概念的对应关系。</p>
+    </div>
+  </section>
+
+  <hr class="rule">
+
+  <section class="sec" aria-labelledby="opts-h">
+    <h2 id="opts-h">其他选项为什么不对？</h2>
+    <ul class="optlist">
+      <li class="opt">
+        <div class="opt-head">
+          <span class="opt-letter">A</span>
+          <span class="opt-name">幼稚工业保护</span>
+          <span class="opt-badges"><span class="pill pill-wrong">错误</span></span>
+        </div>
+        <p class="opt-en">Infant Industry Protection</p>
+        <p class="opt-note">对应的是另一种贸易保护理论。</p>
+      </li>
+      <li class="opt">
+        <div class="opt-head">
+          <span class="opt-letter">B</span>
+          <span class="opt-name">新贸易保护主义</span>
+          <span class="opt-badges"><span class="pill pill-mine">你的答案</span></span>
+        </div>
+        <p class="opt-en">New Trade Protectionism</p>
+        <p class="opt-note">与题干英文术语不一致。</p>
+      </li>
+      <li class="opt">
+        <div class="opt-head">
+          <span class="opt-letter">C</span>
+          <span class="opt-name">边际消费倾向</span>
+          <span class="opt-badges"><span class="pill pill-wrong">错误</span></span>
+        </div>
+        <p class="opt-en">Marginal Propensity to Consume</p>
+        <p class="opt-note">属于消费经济学概念。</p>
+      </li>
+      <li class="opt">
+        <div class="opt-head">
+          <span class="opt-letter">D</span>
+          <span class="opt-name">超保护贸易主义</span>
+          <span class="opt-badges"><span class="pill pill-correct">正确答案</span></span>
+        </div>
+        <p class="opt-en">Ultra-Protectionism</p>
+        <p class="opt-note">与题干术语完全对应。</p>
+      </li>
+    </ul>
+  </section>
+
+  <hr class="rule rule-level">
+
+  <!-- 延伸阅读：KnowledgeSummary -->
+  <section class="sec" aria-labelledby="memo-h">
+    <div class="memo-head">
+      <h2 id="memo-h">需要记住</h2>
+      <span class="diamond" aria-hidden="true">◇</span>
+    </div>
+    <p class="memo-term">超保护贸易主义</p>
+    <p class="memo-text">保护对象从幼稚工业扩展到垄断工业，以争夺国际市场为政策目标。</p>
+    <p class="related-label">相关知识</p>
+    <p class="related-links">
+      <a href="#" data-demo>Section 301</a><span class="sep">·</span><a href="#" data-demo>Smoot-Hawley Tariff Act</a>
+    </p>
+    <div class="more">
+      <button type="button" class="btn-ghost" data-demo>查看本章知识点 →</button>
+    </div>
+  </section>
+</main>
+
+<footer class="footbar">
+  <div class="wrap footbar-inner">
+    <span class="foot-label">已完成 8 / 20</span>
+    <div class="foot-actions nav-desktop">
+      <button type="button" class="btn" data-demo>上一题</button>
+      <button type="button" class="btn btn-primary" data-demo>下一题</button>
+    </div>
+    <div class="foot-actions nav-mobile">
+      <button type="button" class="btn" data-demo>返回题目</button>
+      <button type="button" class="btn btn-primary" data-demo>下一题 →</button>
+    </div>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+  var toast = document.getElementById('toast');
+  var timer;
+  document.querySelectorAll('[data-demo]').forEach(function (el) {
+    el.addEventListener('click', function (e) {
+      e.preventDefault();
+      toast.textContent = '演示页面：动作未接入数据';
+      toast.classList.add('show');
+      clearTimeout(timer);
+      timer = setTimeout(function () { toast.classList.remove('show'); }, 1800);
+    });
+  });
+</script>
+
+</body>
+</html>
