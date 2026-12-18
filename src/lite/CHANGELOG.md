@@ -6,6 +6,7 @@
 
 ### 新增
 
+- H5 视图路径改为无 hash 的 REST 风格路径（`/`、`/practice`、`/result`、`/wrong`、`/stats`、`/settings`），支持深链直达、浏览器前进后退与刷新还原；无会话时访问 `/practice`、`/result` 回落工作台
 - H5 静态站构建：`npm run build:h5`（Taro H5 配置、`TARO_APP_API_BASE` 注入、移动端 rem 自适应 + 桌面端固定阅读列宽），上线地址 https://lite.read.cloud.quanttide.com/
 - 线上部署链路：`lite/**` tag → Terraform（OSS 桶 `qtcloud-read-lite` / CDN / DNS `lite.read.cloud` / 私有回源 / 根路径改写 / 强制 HTTPS）→ 构建 H5 上传 OSS → 刷新 CDN；微信小程序上传保留为同工作流可选 job
 - CI `lite` 作业增加 H5 构建

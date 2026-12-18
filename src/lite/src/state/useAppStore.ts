@@ -13,6 +13,12 @@ import {
 import { loadState, saveLocal } from '@/logic/storage'
 import { fetchCloudState, pingCloud, sendCloudState } from '@/logic/cloud'
 import { packState, unpackState } from '@/logic/archive'
+import {
+  currentViewFromLocation,
+  initialView,
+  replaceViewUrl,
+  syncViewUrl
+} from '@/logic/route'
 
 function initialSyncParam(): string | undefined {
   try {
@@ -36,7 +42,8 @@ export function useAppStore() {
   if (!stateRef.current) stateRef.current = loadState(initialSyncParam())
 
   const [state, setState] = useState<AppState>(stateRef.current)
-  const [view, setView] = useState<ViewName>('home')
+  const [view, setView] = useState<ViewName>(initialView)
+  const viewRef = useRef<ViewName>(view)
   const [ui, setUi] = useState<UiState>({ wrongTab: 'active', wrongSort: 'freq', wrongChap: 0 })
   const [session, setSessionState] = useState<Session | null>(null)
   const sessionRef = useRef<Session | null>(null)
@@ -53,8 +60,10 @@ export function useAppStore() {
   const course: Course = getCourse(state.activeCourseId)
   const courseState: CourseState = state.courses[state.activeCourseId]
 
-  function changeView(next: ViewName) {
+  function changeView(next: ViewName, replace = false) {
+    viewRef.current = next
     setView(next)
+    syncViewUrl(next, replace)
   }
 
   function setSession(next: Session | null) {
@@ -171,6 +180,32 @@ export function useAppStore() {
     const timer = setInterval(() => {
       if (cloudRef.current && !(sessionRef.current && sessionRef.current.active)) pullCloud(false)
     }, 12000)
+    const onPopState = () => {
+      let next = currentViewFromLocation()
+      const s = sessionRef.current
+      if (next === 'quiz') {
+        if (!(s && s.active)) {
+          replaceViewUrl('home')
+          next = 'home'
+        }
+      } else if (next === 'result') {
+        if (!(s && !s.active)) {
+          replaceViewUrl('home')
+          next = 'home'
+        }
+      }
+      if (s && s.active && next !== 'quiz') {
+        setSession(null)
+      }
+      viewRef.current = next
+      setView(next)
+      scrollTop()
+    }
+    try {
+      window.addEventListener('popstate', onPopState)
+    } catch (e) {
+      /* ignore */
+    }
     const onHide = () => {
       if (stateRef.current) saveLocal(stateRef.current)
     }
@@ -184,6 +219,11 @@ export function useAppStore() {
       clearInterval(timer)
       if (saveTimerRef.current) clearTimeout(saveTimerRef.current)
       if (celebrateTimerRef.current) clearTimeout(celebrateTimerRef.current)
+      try {
+        window.removeEventListener('popstate', onPopState)
+      } catch (e) {
+        /* ignore */
+      }
       try {
         Taro.offAppHide(onHide)
       } catch (e) {
@@ -213,7 +253,7 @@ export function useAppStore() {
       st.activeCourseId = id
     })
     setUi((u) => ({ ...u, wrongChap: 0 }))
-    if (view === 'result') changeView('home')
+    if (view === 'result') changeView('home', true)
     scrollTop()
     toast(`已切换到「${getCourse(id).title}」`, 'ok')
   }
@@ -455,7 +495,7 @@ export function useAppStore() {
       if (cs.sessions.length > 80) cs.sessions = cs.sessions.slice(-80)
     })
     setSession(ns)
-    changeView('result')
+    changeView('result', true)
     scrollTop()
     if (s.correct / s.questions.length >= 0.8) {
       setCelebrate(true)
@@ -479,7 +519,7 @@ export function useAppStore() {
     const ok = await confirmDialog('退出本局答题？', '本局尚未完成，已作答的题目记录已自动存档。')
     if (!ok) return
     setSession(null)
-    changeView('home')
+    changeView('home', true)
     scrollTop()
   }
 

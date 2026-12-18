@@ -2,7 +2,7 @@
 
 量潮阅读云的词汇学习小程序，基于 Taro 4、React 与 TypeScript，同时构建 **H5 静态站**与**微信小程序**。定位是**双语词汇学习工作台**：课程内容内置打包，学习进度按课程隔离，答题、知识解析、错题本、学习统计与本地存档都在端内完成。当前内置课程为「国际贸易理论与实务」（11 章 / 197 个词条）。
 
-在线地址：https://lite.read.cloud.quanttide.com/
+在线地址：https://lite.read.cloud.quanttide.com/ ，视图路径采用无 hash 的 REST 风格：`/`（工作台）、`/practice`（答题）、`/result`（本局结果）、`/wrong`（错题本）、`/stats`（学习统计）、`/settings`（设置）。
 
 ## 页面
 

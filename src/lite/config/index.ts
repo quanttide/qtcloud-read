@@ -58,7 +58,10 @@ export default defineConfig<'webpack5'>(async (merge) => {
       publicPath: '/',
       staticDirectory: 'static',
       router: {
-        mode: 'hash'
+        mode: 'browser',
+        customRoutes: {
+          '/pages/index/index': ['/', '/practice', '/result', '/wrong', '/stats', '/settings']
+        }
       },
       postcss: {
         autoprefixer: {
