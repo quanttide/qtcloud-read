@@ -6,6 +6,7 @@
 
 - `src/cli/`：命令行，读本地 Markdown，报三节。
 - `src/provider/`：数据面，放三层判据的正文与每次读取的记录。
+- `src/lite/`：微信小程序，国贸双语词汇学习工作台（Taro 4 + React + TypeScript）。
 
 ## 安装
 
