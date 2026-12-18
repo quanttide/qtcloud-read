@@ -1,6 +1,6 @@
 {
   "name": "qtcloud-read-lite",
-  "version": "0.1.0-alpha.1",
+  "version": "0.1.0-alpha.2",
   "private": true,
   "description": "量潮阅读云 lite 小程序：国贸双语词汇学习工作台",
   "templateInfo": {
