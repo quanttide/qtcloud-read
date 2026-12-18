@@ -46,12 +46,29 @@ export interface SessionRecord {
   durationMs: number
 }
 
+export interface CourseStats {
+  answered: number
+  correct: number
+  points: number
+  bestCombo: number
+}
+
 export interface SetupConfig {
   chapters: number[]
   typeMode: TypeMode
   count: number
 }
 
+/* 课程级学习数据：与 Course 静态教学内容彻底分离，按课程隔离。 */
+export interface CourseState {
+  stats: CourseStats
+  termStats: Record<string, TermStat>
+  history: HistoryItem[]
+  sessions: SessionRecord[]
+  setup: SetupConfig
+}
+
+/* 账户级状态：设置、当前课程与各课程学习状态。 */
 export interface AppState {
   v: number
   createdAt: number
@@ -59,16 +76,8 @@ export interface AppState {
   lastSavedAt: number
   syncCode: string
   settings: { sound: boolean }
-  stats: {
-    answered: number
-    correct: number
-    points: number
-    bestCombo: number
-  }
-  termStats: Record<string, TermStat>
-  history: HistoryItem[]
-  sessions: SessionRecord[]
-  setup: SetupConfig
+  activeCourseId: string
+  courses: Record<string, CourseState>
 }
 
 export interface AnswerRecord {
@@ -81,6 +90,7 @@ export interface AnswerRecord {
 }
 
 export interface SessionConfig {
+  courseId: string
   mode: string
   typeMode: TypeMode
   count: number

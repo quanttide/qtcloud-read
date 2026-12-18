@@ -61,5 +61,7 @@ jobs:
         run: npm ci --registry=https://registry.npmjs.org --replace-registry-host=always
       - name: typecheck
         run: npm run typecheck
+      - name: test
+        run: npm test
       - name: build
         run: npm run build:weapp

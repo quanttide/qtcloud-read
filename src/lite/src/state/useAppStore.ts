@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import Taro from '@tarojs/taro'
-import { AppState, Question, Session, SessionConfig, UiState, ViewName } from '@/types'
-import { TERM_MAP, TERMS } from '@/data/vocab'
+import { AppState, CourseState, Question, Session, SessionConfig, UiState, ViewName } from '@/types'
+import { COURSE_LIST, Course, getCourse, hasCourse } from '@/data'
 import { buildQuestion, pickType, shuffle } from '@/logic/quiz'
 import {
   activeWrongTerms,
   ensureTermStat,
+  freshCourseState,
   freshState,
   mergeRemote
 } from '@/logic/state'
@@ -20,6 +21,14 @@ function initialSyncParam(): string | undefined {
   } catch (e) {
     return undefined
   }
+}
+
+function csOf(s: AppState, courseId: string): CourseState {
+  let cs = s.courses[courseId]
+  if (!cs) {
+    cs = s.courses[courseId] = freshCourseState()
+  }
+  return cs
 }
 
 export function useAppStore() {
@@ -40,6 +49,9 @@ export function useAppStore() {
   const [celebrate, setCelebrate] = useState(false)
   const [syncCodeInput, setSyncCodeInput] = useState('')
   const [saveCodeText, setSaveCodeText] = useState('')
+
+  const course: Course = getCourse(state.activeCourseId)
+  const courseState: CourseState = state.courses[state.activeCourseId]
 
   function changeView(next: ViewName) {
     setView(next)
@@ -180,10 +192,36 @@ export function useAppStore() {
     }
   }, [])
 
+  /* ---------------- 课程切换 ---------------- */
+  async function switchCourse(id: string) {
+    if (!hasCourse(id)) {
+      toast('未知课程', 'bad')
+      return
+    }
+    const cur = stateRef.current!
+    if (id === cur.activeCourseId) return
+    const s = sessionRef.current
+    if (s && s.active) {
+      const ok = await confirmDialog('退出本局答题并切换课程？', '本局尚未完成，已作答的题目记录已自动存档。')
+      if (!ok) return
+      setSession(null)
+    } else if (s) {
+      setSession(null)
+    }
+    commit((st) => {
+      if (!st.courses[id]) st.courses[id] = freshCourseState()
+      st.activeCourseId = id
+    })
+    setUi((u) => ({ ...u, wrongChap: 0 }))
+    if (view === 'result') changeView('home')
+    scrollTop()
+    toast(`已切换到「${getCourse(id).title}」`, 'ok')
+  }
+
   /* ---------------- 练习配置 ---------------- */
   function toggleChapter(ch: number) {
     commit((s) => {
-      const arr = s.setup.chapters
+      const arr = csOf(s, s.activeCourseId).setup.chapters
       const k = arr.indexOf(ch)
       if (k >= 0) arr.splice(k, 1)
       else arr.push(ch)
@@ -193,32 +231,33 @@ export function useAppStore() {
 
   function selectAllChapters() {
     commit((s) => {
-      s.setup.chapters = []
+      csOf(s, s.activeCourseId).setup.chapters = []
     })
   }
 
   function setTypeMode(v: string) {
     commit((s) => {
-      s.setup.typeMode = v as any
+      csOf(s, s.activeCourseId).setup.typeMode = v as any
     })
   }
 
   function setCount(n: number) {
     commit((s) => {
-      s.setup.count = n
+      csOf(s, s.activeCourseId).setup.count = n
     })
   }
 
   /* ---------------- 答题会话 ---------------- */
   function startSession(ids: string[], cfg: SessionConfig) {
-    const pool = ids.map((id) => TERM_MAP[id]).filter(Boolean)
+    const course = getCourse(cfg.courseId)
+    const pool = ids.map((id) => course.termMap[id]).filter(Boolean)
     shuffle(pool)
     const qs: Question[] = []
     for (const t of pool) {
       if (qs.length >= cfg.count) break
-      const ty = pickType(t, cfg.typeMode)
+      const ty = pickType(t, cfg.typeMode, course)
       if (!ty) continue
-      qs.push(buildQuestion(t, ty))
+      qs.push(buildQuestion(t, ty, course))
     }
     if (!qs.length) {
       toast('没有可用的题目，请调整范围或题型', 'bad')
@@ -245,33 +284,47 @@ export function useAppStore() {
   }
 
   function startFromSetup() {
-    const setup = stateRef.current!.setup
-    const chapters = setup.chapters
-    const pool = chapters.length ? TERMS.filter((t) => chapters.includes(t.ch)) : TERMS
+    const st = stateRef.current!
+    const course = getCourse(st.activeCourseId)
+    const cs = csOf(st, course.id)
+    const chapters = cs.setup.chapters
+    const pool = chapters.length ? course.terms.filter((t) => chapters.includes(t.ch)) : course.terms
     const ids = pool.map((t) => t.id)
-    startSession(ids, { mode: 'normal', typeMode: setup.typeMode, count: setup.count, poolIds: ids })
+    startSession(ids, {
+      courseId: course.id,
+      mode: 'normal',
+      typeMode: cs.setup.typeMode,
+      count: cs.setup.count,
+      poolIds: ids
+    })
   }
 
   function startWrongSession() {
-    const wrong = activeWrongTerms(stateRef.current!)
+    const st = stateRef.current!
+    const course = getCourse(st.activeCourseId)
+    const cs = csOf(st, course.id)
+    const wrong = activeWrongTerms(cs, course)
     if (!wrong.length) {
       toast('错题库是空的，先去练几题吧', 'ok')
       return
     }
     const ids = wrong.map((t) => t.id).slice(0, 60)
     startSession(ids, {
+      courseId: course.id,
       mode: 'wrong',
-      typeMode: stateRef.current!.setup.typeMode,
+      typeMode: cs.setup.typeMode,
       count: ids.length,
       poolIds: ids
     })
   }
 
   function startSingleTerm(id: string) {
-    const t = TERM_MAP[id]
+    const st = stateRef.current!
+    const course = getCourse(st.activeCourseId)
+    const t = course.termMap[id]
     if (!t) return
-    const ty = pickType(t, 'mixed') || 'en2cn'
-    const q = buildQuestion(t, ty)
+    const ty = pickType(t, 'mixed', course) || 'en2cn'
+    const q = buildQuestion(t, ty, course)
     const s: Session = {
       questions: [q],
       idx: 0,
@@ -284,7 +337,7 @@ export function useAppStore() {
       locked: false,
       lastChoice: null,
       lastGain: 0,
-      config: { mode: 'single', typeMode: 'mixed', count: 1, poolIds: [id] },
+      config: { courseId: course.id, mode: 'single', typeMode: 'mixed', count: 1, poolIds: [id] },
       active: true
     }
     setSession(s)
@@ -302,7 +355,10 @@ export function useAppStore() {
       ...s.config,
       count: s.config.mode === 'single' ? 1 : s.config.count
     }
-    startSession(cfg.poolIds || TERMS.map((t) => t.id), cfg)
+    const pool = cfg.poolIds && cfg.poolIds.length
+      ? cfg.poolIds
+      : getCourse(cfg.courseId).terms.map((t) => t.id)
+    startSession(pool, cfg)
   }
 
   function answer(i: number) {
@@ -313,6 +369,7 @@ export function useAppStore() {
     if (!opt) return
     const correct = !!opt.correct
     const now = Date.now()
+    const course = getCourse(s.config.courseId)
     let gain = 0
     let masteredNow = false
 
@@ -328,22 +385,23 @@ export function useAppStore() {
     }
 
     commit((st) => {
-      const ts = ensureTermStat(st, q.termId)
+      const cs = csOf(st, course.id)
+      const ts = ensureTermStat(cs, q.termId)
       ts.lastAt = now
-      st.stats.answered++
+      cs.stats.answered++
       if (correct) {
         ts.c = (ts.c || 0) + 1
         ts.streak = (ts.streak || 0) + 1
         const hadWrong = (ts.w || 0) > 0
         if (!hadWrong || ts.streak >= 2) ts.mastered = true
-        st.stats.correct++
+        cs.stats.correct++
         ns.correct++
         ns.combo++
         ns.maxCombo = Math.max(ns.maxCombo, ns.combo)
         gain = 10 + Math.min(ns.combo - 1, 5) * 2
         ns.points += gain
-        st.stats.points += gain
-        st.stats.bestCombo = Math.max(st.stats.bestCombo || 0, ns.combo)
+        cs.stats.points += gain
+        cs.stats.bestCombo = Math.max(cs.stats.bestCombo || 0, ns.combo)
         if (hadWrong && ts.streak === 2 && ts.mastered) masteredNow = true
       } else {
         ts.w = (ts.w || 0) + 1
@@ -352,7 +410,7 @@ export function useAppStore() {
         ts.lastWrongAt = now
         ns.combo = 0
       }
-      st.history.push({
+      cs.history.push({
         id: now.toString(36) + Math.random().toString(36).slice(2, 7),
         at: now,
         termId: q.termId,
@@ -360,13 +418,13 @@ export function useAppStore() {
         correct,
         choice: i
       })
-      if (st.history.length > 600) st.history = st.history.slice(-600)
+      if (cs.history.length > 600) cs.history = cs.history.slice(-600)
     })
 
     ns.lastGain = gain
     ns.answers.push({ termId: q.termId, type: q.type, correct, choice: i, at: now, gain })
     setSession(ns)
-    if (masteredNow) toast(`已掌握「${TERM_MAP[q.termId].cn}」，自动移出错题库`, 'ok')
+    if (masteredNow) toast(`已掌握「${course.termMap[q.termId].cn}」，自动移出错题库`, 'ok')
     playFeedback(correct)
     setTimeout(() => {
       try {
@@ -382,8 +440,10 @@ export function useAppStore() {
     if (!s) return
     const dur = Date.now() - s.startedAt
     const ns: Session = { ...s, active: false, durationMs: dur }
+    const courseId = s.config.courseId
     commit((st) => {
-      st.sessions.push({
+      const cs = csOf(st, courseId)
+      cs.sessions.push({
         id: 's' + Date.now().toString(36),
         at: Date.now(),
         mode: s.config.mode,
@@ -392,7 +452,7 @@ export function useAppStore() {
         points: s.points,
         durationMs: dur
       })
-      if (st.sessions.length > 80) st.sessions = st.sessions.slice(-80)
+      if (cs.sessions.length > 80) cs.sessions = cs.sessions.slice(-80)
     })
     setSession(ns)
     changeView('result')
@@ -500,7 +560,7 @@ export function useAppStore() {
     }
     try {
       const rem = await unpackState(val)
-      if (!rem || !rem.termStats) throw new Error('bad')
+      if (!rem || (typeof rem !== 'object')) throw new Error('bad')
       commit((s) => {
         mergeRemote(s, rem)
       })
@@ -527,6 +587,9 @@ export function useAppStore() {
 
   return {
     state,
+    course,
+    courseState,
+    courseList: COURSE_LIST,
     view,
     ui,
     session,
@@ -537,6 +600,7 @@ export function useAppStore() {
     saveCodeText,
     setSaveCodeText,
     // actions
+    switchCourse,
     toggleChapter,
     selectAllChapters,
     setTypeMode,

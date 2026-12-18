@@ -1,12 +1,25 @@
 import { Question, QuestionType, TypeMode } from '@/types'
-import { TERMS, Term } from '@/data/vocab'
+import { Course, Term } from '@/data'
 
-const enCount: Record<string, number> = {}
-const cnCount: Record<string, number> = {}
-TERMS.forEach((t) => {
-  enCount[t.en] = (enCount[t.en] || 0) + 1
-  cnCount[t.cn] = (cnCount[t.cn] || 0) + 1
-})
+interface TermCounts {
+  en: Record<string, number>
+  cn: Record<string, number>
+}
+
+const countCache = new WeakMap<Course, TermCounts>()
+
+function countsOf(course: Course): TermCounts {
+  let counts = countCache.get(course)
+  if (!counts) {
+    counts = { en: {}, cn: {} }
+    course.terms.forEach((t) => {
+      counts!.en[t.en] = (counts!.en[t.en] || 0) + 1
+      counts!.cn[t.cn] = (counts!.cn[t.cn] || 0) + 1
+    })
+    countCache.set(course, counts)
+  }
+  return counts
+}
 
 export function shuffle<T>(arr: T[]): T[] {
   for (let i = arr.length - 1; i > 0; i--) {
@@ -31,13 +44,14 @@ function sharedChars(a: string, b: string): number {
   return n
 }
 
-export function typeAllowed(term: Term, type: QuestionType): boolean {
-  return type === 'en2cn' ? enCount[term.en] === 1 : cnCount[term.cn] === 1
+export function typeAllowed(term: Term, type: QuestionType, course: Course): boolean {
+  const counts = countsOf(course)
+  return type === 'en2cn' ? counts.en[term.en] === 1 : counts.cn[term.cn] === 1
 }
 
-export function pickType(term: Term, mode: TypeMode): QuestionType | null {
-  const canEn = typeAllowed(term, 'en2cn')
-  const canCn = typeAllowed(term, 'cn2en')
+export function pickType(term: Term, mode: TypeMode, course: Course): QuestionType | null {
+  const canEn = typeAllowed(term, 'en2cn', course)
+  const canCn = typeAllowed(term, 'cn2en', course)
   if (mode === 'en2cn') return canEn ? 'en2cn' : null
   if (mode === 'cn2en') return canCn ? 'cn2en' : null
   const arr: QuestionType[] = []
@@ -46,10 +60,11 @@ export function pickType(term: Term, mode: TypeMode): QuestionType | null {
   return arr.length ? arr[Math.floor(Math.random() * arr.length)] : null
 }
 
-export function buildQuestion(term: Term, type: QuestionType): Question {
+/* 干扰项只从当前课程取，避免跨课程混入其他领域的词条。 */
+export function buildQuestion(term: Term, type: QuestionType, course: Course): Question {
   const optKey = type === 'en2cn' ? 'cn' : 'en'
   const promptKey = type === 'en2cn' ? 'en' : 'cn'
-  const cands = TERMS
+  const cands = course.terms
     .filter((t) => t.id !== term.id && t[optKey] !== term[optKey] && t[promptKey] !== term[promptKey])
     .map((t) => {
       let score = 0

@@ -1,25 +1,22 @@
 import { useState } from 'react'
 import { View, Text } from '@tarojs/components'
 import type { AppStore } from '@/state/useAppStore'
-import { CHAPTERS, TERM_MAP } from '@/data/vocab'
+import { getCourse } from '@/data'
 import { activeWrongTerms, fmtDur } from '@/logic/state'
 import { Feedback } from '@/components/Feedback'
 import { Icon } from '@/components/Icon'
-
-const CH_MAP: Record<number, (typeof CHAPTERS)[number]> = {}
-CHAPTERS.forEach((c) => {
-  CH_MAP[c.id] = c
-})
 
 export function ResultView({ store }: { store: AppStore }) {
   const [openIdx, setOpenIdx] = useState<number | null>(null)
   const session = store.session
   if (!session) return null
+  const course = getCourse(session.config.courseId)
+  const cs = store.state.courses[course.id] || store.courseState
   const total = session.questions.length
   const acc = Math.round((session.correct / total) * 100)
   const title =
     acc >= 90
-      ? '太稳了，国贸术语担当！'
+      ? '太稳了，术语担当！'
       : acc >= 75
         ? '不错，基础很扎实'
         : acc >= 60
@@ -27,7 +24,7 @@ export function ResultView({ store }: { store: AppStore }) {
           : '别急，错题本就是提分宝库'
   const ringColor = acc >= 80 ? '#16845B' : acc >= 60 ? '#315EAA' : '#D34B4B'
   const dur = session.durationMs != null ? session.durationMs : Date.now() - session.startedAt
-  const wrongNow = activeWrongTerms(store.state).length
+  const wrongNow = activeWrongTerms(cs, course).length
 
   return (
     <View className='view result-wrap'>
@@ -84,8 +81,8 @@ export function ResultView({ store }: { store: AppStore }) {
         <Text className='review-title'>本局题目回顾（点击展开完整解析）</Text>
         {session.questions.map((q, i) => {
           const a = session.answers[i]
-          const t = TERM_MAP[q.termId]
-          const ch = CH_MAP[t.ch]
+          const t = course.termMap[q.termId]
+          const ch = course.chapters.find((c) => c.id === t.ch)
           const ok = !!(a && a.correct)
           const open = openIdx === i
           return (
@@ -98,13 +95,13 @@ export function ResultView({ store }: { store: AppStore }) {
                   {t.en} <Text className='rv-cn'>· {t.cn}</Text>
                 </Text>
                 <Text className='rv-type'>
-                  {q.type === 'en2cn' ? '英译中' : '中译英'} · 第{ch.id}章
+                  {q.type === 'en2cn' ? '英译中' : '中译英'} · 第{ch ? ch.id : t.ch}章
                 </Text>
                 <Icon name='chevron' className={`rv-caret ${open ? 'open' : ''}`} />
               </View>
               {open ? (
                 <View className='review-body'>
-                  <Feedback q={q} chosen={a ? a.choice : -1} review />
+                  <Feedback q={q} course={course} chosen={a ? a.choice : -1} review />
                 </View>
               ) : null}
             </View>

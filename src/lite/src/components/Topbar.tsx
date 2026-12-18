@@ -10,7 +10,7 @@ export function Topbar({ store }: { store: AppStore }) {
         <View className='brand-mark'>
           <Icon name='logo' />
         </View>
-        <Text className='brand-title'>国贸词汇学习</Text>
+        <Text className='brand-title'>{store.course.title}</Text>
       </View>
       <View className={`sync-pill ${isCloud ? 'online' : ''}`}>
         <View className='sync-dot' />

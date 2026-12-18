@@ -1,16 +1,12 @@
 import { View, Text } from '@tarojs/components'
-import { CHAPTERS, NOTES, TERM_MAP, TERMS } from '@/data/vocab'
+import { Course } from '@/data'
 import { Question } from '@/types'
 import { letter } from '@/logic/quiz'
 import { Icon } from './Icon'
 
-const CH_MAP: Record<number, (typeof CHAPTERS)[number]> = {}
-CHAPTERS.forEach((c) => {
-  CH_MAP[c.id] = c
-})
-
 interface FeedbackProps {
   q: Question
+  course: Course
   chosen: number
   review?: boolean
   gain?: number
@@ -18,16 +14,16 @@ interface FeedbackProps {
   isLast?: boolean
 }
 
-export function Feedback({ q, chosen, review, gain, onNext, isLast }: FeedbackProps) {
-  const term = TERM_MAP[q.termId]
-  const ch = CH_MAP[term.ch]
+export function Feedback({ q, course, chosen, review, gain, onNext, isLast }: FeedbackProps) {
+  const term = course.termMap[q.termId]
+  const ch = course.chapters.find((c) => c.id === term.ch)
   const isCorrect = chosen >= 0 && !!q.options[chosen] && q.options[chosen].correct
   const ansLetter = letter(q.answer)
   const chosenLetter = chosen >= 0 ? letter(chosen) : ''
-  const note = NOTES[term.id] || ''
+  const note = course.notes[term.id] || ''
 
   const optionRows = q.options.map((o, i) => {
-    const ot = TERM_MAP[o.id]
+    const ot = course.termMap[o.id]
     const isChosen = i === chosen
     let reason: string
     if (o.correct) {
@@ -64,9 +60,9 @@ export function Feedback({ q, chosen, review, gain, onNext, isLast }: FeedbackPr
     const full = term.en.replace(/\s*\([^)]*\)/, '').trim()
     acronym = `缩写记忆：${m[1]} 对应 ${term.cn}（${full}）。`
   }
-  const related = TERMS.filter(
-    (t) => t.ch === term.ch && t.id !== term.id && Math.abs(t.no - term.no) <= 2
-  ).slice(0, 3)
+  const related = course.terms
+    .filter((t) => t.ch === term.ch && t.id !== term.id && Math.abs(t.no - term.no) <= 2)
+    .slice(0, 3)
   const relText = related.length
     ? `同章关联：${related.map((t) => `${t.en}（${t.cn}）`).join('、')}。`
     : ''
@@ -117,7 +113,7 @@ export function Feedback({ q, chosen, review, gain, onNext, isLast }: FeedbackPr
           <Text className='cm-en'>{term.en}</Text>
           <Text className='cm-cn'>{term.cn}</Text>
           <Text className='cm-chap'>
-            第 {ch.id} 章 · {ch.name}
+            第 {ch ? ch.id : term.ch} 章{ch ? ` · ${ch.name}` : ''}
           </Text>
         </View>
       </View>
@@ -140,7 +136,7 @@ export function Feedback({ q, chosen, review, gain, onNext, isLast }: FeedbackPr
             <Text className='reason-num'>1</Text>
             <Text className='reason-text'>
               <Text className='b'>定位知识域：</Text>
-              {stemLabel}「{q.prompt}」出自第 {ch.id} 章《{ch.name}》——{ch.intro}
+              {stemLabel}「{q.prompt}」出自第 {ch ? ch.id : term.ch} 章《{ch ? ch.name : ''}》{ch && ch.intro ? `——${ch.intro}` : ''}
             </Text>
           </View>
           <View className='reason-item'>

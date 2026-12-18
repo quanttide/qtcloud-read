@@ -1,21 +1,7 @@
-export interface Chapter {
-  id: number
-  short: string
-  name: string
-  color: string
-  intro: string
-}
-
-export interface Term {
-  id: string
-  ch: number
-  no: number
-  cn: string
-  en: string
-}
+import { Chapter, CourseSpec } from '../course'
 
 /* 《国际贸易理论与实务（双语）》核心词汇表：11 章 / 197 个词条 */
-export const CHAPTERS: Chapter[] = [
+const CHAPTERS: Chapter[] = [
   {
     "id": 1,
     "short": "基本概念",
@@ -96,7 +82,7 @@ export const CHAPTERS: Chapter[] = [
 ]
 
 /* 每章词条：[中文, English]，顺序与原表序号一致 */
-export const RAW: Record<number, [string, string][]> = {
+const RAW: Record<number, [string, string][]> = {
   "1": [
     [
       "国际贸易",
@@ -909,8 +895,8 @@ export const RAW: Record<number, [string, string][]> = {
   ]
 }
 
-/* 每个词条的「记忆要点 / 易混辨析」，键为词条 id（章-序号） */
-export const NOTES: Record<string, string> = {
+/* 每个词条的「记忆要点 / 易混辨析」，键为课程内词条 id（章-序号） */
+const NOTES: Record<string, string> = {
   "1-5": "贸易差额 = 出口额 − 进口额；为正时称贸易顺差（出超），为负时称贸易逆差（入超）。",
   "1-6": "对外贸易额按货币金额统计；对外贸易量剔除价格变动影响，用固定价格/指数反映实际数量规模。",
   "1-7": "贸易条件（ToT）= 出口价格指数 ÷ 进口价格指数 × 100；数值上升表示贸易条件改善。",
@@ -1035,18 +1021,11 @@ export const NOTES: Record<string, string> = {
   "11-14": "象征性交货：卖方按合同交付全套装运单据即视为完成交货，常见于 CIF、CFR 等术语。"
 }
 
-export const TERMS: Term[] = []
-for (const c of CHAPTERS) {
-  (RAW[c.id] || []).forEach((pair, i) => {
-    TERMS.push({ id: c.id + '-' + (i + 1), ch: c.id, no: i + 1, cn: pair[0], en: pair[1] })
-  })
+export const TRADE_COURSE_SPEC: CourseSpec = {
+  id: 'trade',
+  title: '国际贸易理论与实务',
+  subtitle: '双语核心词汇',
+  chapters: CHAPTERS,
+  raw: RAW,
+  notes: NOTES
 }
-
-export const TERM_MAP: Record<string, Term> = {}
-export const CHAPTER_TERMS: Record<number, Term[]> = {}
-for (const t of TERMS) {
-  TERM_MAP[t.id] = t
-  ;(CHAPTER_TERMS[t.ch] = CHAPTER_TERMS[t.ch] || []).push(t)
-}
-
-export const TOTAL_TERMS = TERMS.length

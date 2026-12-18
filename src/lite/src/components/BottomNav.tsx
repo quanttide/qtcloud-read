@@ -13,7 +13,7 @@ const ITEMS: { view: ViewName; label: string; icon: IconName }[] = [
 
 export function BottomNav({ store }: { store: AppStore }) {
   const navView = store.view === 'quiz' || store.view === 'result' ? 'home' : store.view
-  const wrongCount = activeWrongTerms(store.state).length
+  const wrongCount = activeWrongTerms(store.courseState, store.course).length
   return (
     <View className='bottom-nav'>
       {ITEMS.map((item) => (

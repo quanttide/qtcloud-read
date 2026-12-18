@@ -1,25 +1,47 @@
 import { View, Text } from '@tarojs/components'
 import type { AppStore } from '@/state/useAppStore'
-import { CHAPTERS, CHAPTER_TERMS, TOTAL_TERMS } from '@/data/vocab'
 import { accuracy, activeWrongTerms, masteredCount } from '@/logic/state'
 import { Icon } from '@/components/Icon'
 
 export function HomeView({ store }: { store: AppStore }) {
-  const st = store.state
-  const wrong = activeWrongTerms(st)
-  const sel = st.setup.chapters
+  const course = store.course
+  const cs = store.courseState
+  const wrong = activeWrongTerms(cs, course)
+  const sel = cs.setup.chapters
   const all = sel.length === 0
-  const acc = accuracy(st)
-  const mastered = masteredCount(st)
-  const masteredPct = TOTAL_TERMS ? Math.round((mastered / TOTAL_TERMS) * 100) : 0
+  const acc = accuracy(cs)
+  const mastered = masteredCount(cs, course)
+  const masteredPct = course.totalTerms ? Math.round((mastered / course.totalTerms) * 100) : 0
   const quickN = Math.min(wrong.length, 60)
 
   return (
     <View className='view'>
       <View className='page-head'>
         <Text className='page-title'>学习工作台</Text>
-        <Text className='page-sub'>国际贸易理论与实务 · 双语核心词汇</Text>
+        <Text className='page-sub'>
+          {course.title} · {course.subtitle}
+        </Text>
       </View>
+
+      {store.courseList.length > 1 ? (
+        <View className='section'>
+          <View className='section-head'>
+            <Text className='section-title'>学习课程</Text>
+            <Text className='section-hint'>各课程进度独立记录</Text>
+          </View>
+          <View className='chips'>
+            {store.courseList.map((c) => (
+              <View
+                key={c.id}
+                className={`chip ${course.id === c.id ? 'active' : ''}`}
+                onClick={() => store.switchCourse(c.id)}
+              >
+                <Text>{c.title}</Text>
+              </View>
+            ))}
+          </View>
+        </View>
+      ) : null}
 
       <View className='section'>
         <View className='section-head'>
@@ -30,7 +52,7 @@ export function HomeView({ store }: { store: AppStore }) {
             <View className='ov-stat'>
               <Text className='ov-num'>
                 {mastered}
-                <Text className='ov-small'> / {TOTAL_TERMS}</Text>
+                <Text className='ov-small'> / {course.totalTerms}</Text>
               </Text>
               <Text className='ov-label'>已掌握词条</Text>
             </View>
@@ -43,7 +65,7 @@ export function HomeView({ store }: { store: AppStore }) {
               <Text className='ov-label'>待巩固</Text>
             </View>
             <View className='ov-stat'>
-              <Text className='ov-num'>{st.stats.answered}</Text>
+              <Text className='ov-num'>{cs.stats.answered}</Text>
               <Text className='ov-label'>累计答题</Text>
             </View>
           </View>
@@ -68,11 +90,11 @@ export function HomeView({ store }: { store: AppStore }) {
               >
                 <View className='chip-dot' />
                 <Text className='chip-text'>全部章节</Text>
-                <Text className='chip-em'>{TOTAL_TERMS}词</Text>
+                <Text className='chip-em'>{course.totalTerms}词</Text>
               </View>
-              {CHAPTERS.map((c) => {
-                const list = CHAPTER_TERMS[c.id] || []
-                const m = list.filter((t) => st.termStats[t.id] && st.termStats[t.id].mastered).length
+              {course.chapters.map((c) => {
+                const list = course.chapterTerms[c.id] || []
+                const m = list.filter((t) => cs.termStats[t.id] && cs.termStats[t.id].mastered).length
                 return (
                   <View
                     key={c.id}
@@ -103,7 +125,7 @@ export function HomeView({ store }: { store: AppStore }) {
                 ] as const).map(([v, l]) => (
                   <View
                     key={v}
-                    className={`seg-item ${st.setup.typeMode === v ? 'active' : ''}`}
+                    className={`seg-item ${cs.setup.typeMode === v ? 'active' : ''}`}
                     onClick={() => store.setTypeMode(v)}
                   >
                     <Text>{l}</Text>
@@ -117,7 +139,7 @@ export function HomeView({ store }: { store: AppStore }) {
                 {[5, 10, 20, 30].map((n) => (
                   <View
                     key={n}
-                    className={`seg-item ${st.setup.count === n ? 'active' : ''}`}
+                    className={`seg-item ${cs.setup.count === n ? 'active' : ''}`}
                     onClick={() => store.setCount(n)}
                   >
                     <Text>{n} 题</Text>

@@ -1,6 +1,5 @@
 import { View, Text } from '@tarojs/components'
 import type { AppStore } from '@/state/useAppStore'
-import { CHAPTERS, CHAPTER_TERMS, TERM_MAP, TOTAL_TERMS } from '@/data/vocab'
 import {
   accuracy,
   activeWrongTerms,
@@ -11,16 +10,17 @@ import {
 import { Icon } from '@/components/Icon'
 
 export function StatsView({ store }: { store: AppStore }) {
-  const st = store.state
-  const s = st.stats
-  const acc = accuracy(st)
-  const mastered = masteredCount(st)
-  const masteredPct = TOTAL_TERMS ? Math.round((mastered / TOTAL_TERMS) * 100) : 0
-  const days = new Set(st.history.map((h) => new Date(h.at).toDateString())).size
-  const wrong = activeWrongTerms(st).length
-  const masteredW = masteredWrongTerms(st).length
+  const course = store.course
+  const cs = store.courseState
+  const s = cs.stats
+  const acc = accuracy(cs)
+  const mastered = masteredCount(cs, course)
+  const masteredPct = course.totalTerms ? Math.round((mastered / course.totalTerms) * 100) : 0
+  const days = new Set(cs.history.map((h) => new Date(h.at).toDateString())).size
+  const wrong = activeWrongTerms(cs, course).length
+  const masteredW = masteredWrongTerms(cs, course).length
 
-  const recent = st.history.slice(-14).reverse()
+  const recent = cs.history.slice(-14).reverse()
 
   return (
     <View className='view'>
@@ -46,7 +46,7 @@ export function StatsView({ store }: { store: AppStore }) {
             <View className='ov-stat'>
               <Text className='ov-num'>
                 {mastered}
-                <Text className='ov-small'> / {TOTAL_TERMS}</Text>
+                <Text className='ov-small'> / {course.totalTerms}</Text>
               </Text>
               <Text className='ov-label'>已掌握词条</Text>
             </View>
@@ -81,9 +81,9 @@ export function StatsView({ store }: { store: AppStore }) {
           <Text className='section-hint'>已掌握词条 / 本章总词条</Text>
         </View>
         <View className='panel chapter-mastery'>
-          {CHAPTERS.map((c) => {
-            const list = CHAPTER_TERMS[c.id] || []
-            const m = list.filter((t) => st.termStats[t.id] && st.termStats[t.id].mastered).length
+          {course.chapters.map((c) => {
+            const list = course.chapterTerms[c.id] || []
+            const m = list.filter((t) => cs.termStats[t.id] && cs.termStats[t.id].mastered).length
             const pct = list.length ? Math.round((m / list.length) * 100) : 0
             return (
               <View key={c.id} className='cm-row'>
@@ -113,7 +113,7 @@ export function StatsView({ store }: { store: AppStore }) {
         <View className='panel history-list'>
           {recent.length ? (
             recent.map((h) => {
-              const t = TERM_MAP[h.termId]
+              const t = course.termMap[h.termId]
               if (!t) return null
               return (
                 <View key={h.id} className='history-row'>

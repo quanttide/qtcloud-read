@@ -1,21 +1,17 @@
 import { View, Text } from '@tarojs/components'
 import type { AppStore } from '@/state/useAppStore'
-import { CHAPTERS, TERM_MAP } from '@/data/vocab'
+import { getCourse } from '@/data'
 import { letter } from '@/logic/quiz'
 import { Feedback } from '@/components/Feedback'
 import { Icon } from '@/components/Icon'
 
-const CH_MAP: Record<number, (typeof CHAPTERS)[number]> = {}
-CHAPTERS.forEach((c) => {
-  CH_MAP[c.id] = c
-})
-
 export function QuizView({ store }: { store: AppStore }) {
   const session = store.session
   if (!session || !session.active) return null
+  const course = getCourse(session.config.courseId)
   const q = session.questions[session.idx]
-  const term = TERM_MAP[q.termId]
-  const ch = CH_MAP[term.ch]
+  const term = course.termMap[q.termId]
+  const ch = course.chapters.find((c) => c.id === term.ch)
   const answered = !!session.locked
   const chosen = session.lastChoice === null ? -1 : session.lastChoice
   const total = session.questions.length
@@ -28,7 +24,7 @@ export function QuizView({ store }: { store: AppStore }) {
           <Icon name='back' />
           <Text>退出练习</Text>
         </View>
-        <Text className='quiz-title'>国贸词汇练习</Text>
+        <Text className='quiz-title'>{course.title} · 练习</Text>
         <Text className='progress-info'>
           第 {session.idx + 1} / {total} 题
         </Text>
@@ -38,11 +34,13 @@ export function QuizView({ store }: { store: AppStore }) {
       </View>
 
       <View className='q-stage'>
-        <View className='q-meta'>
-          <Text className='chap-tag'>
-            第 {ch.id} 章 · {ch.name}
-          </Text>
-        </View>
+        {ch ? (
+          <View className='q-meta'>
+            <Text className='chap-tag'>
+              第 {ch.id} 章 · {ch.name}
+            </Text>
+          </View>
+        ) : null}
         <Text className='q-type'>{q.type === 'en2cn' ? '英译中' : '中译英'}</Text>
         <Text className={`q-prompt ${q.type === 'en2cn' ? 'q-prompt-en' : ''}`}>{q.prompt}</Text>
         <Text className='q-prompt-label'>
@@ -86,6 +84,7 @@ export function QuizView({ store }: { store: AppStore }) {
       {answered ? (
         <Feedback
           q={q}
+          course={course}
           chosen={chosen}
           gain={session.lastGain}
           onNext={() => store.nextQuestion()}

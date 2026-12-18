@@ -1,6 +1,6 @@
 {
   "name": "qtcloud-read-lite",
-  "version": "0.1.0-alpha.1",
+  "version": "0.2.0",
   "private": true,
   "description": "量潮阅读云 lite 小程序：国贸双语词汇学习工作台",
   "templateInfo": {
@@ -13,6 +13,7 @@
     "new": "taro new",
     "build:weapp": "taro build --type weapp",
     "dev:weapp": "npm run build:weapp -- --watch",
+    "test": "node scripts/test.js",
     "typecheck": "tsc --noEmit --skipLibCheck"
   },
   "browserslist": [

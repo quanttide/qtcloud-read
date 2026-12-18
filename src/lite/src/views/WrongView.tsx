@@ -1,6 +1,6 @@
 import { View, Text } from '@tarojs/components'
 import type { AppStore } from '@/state/useAppStore'
-import { CHAPTERS, Term } from '@/data/vocab'
+import { Term } from '@/data'
 import {
   activeWrongTerms,
   masteredWrongTerms,
@@ -8,20 +8,17 @@ import {
 } from '@/logic/state'
 import { Icon } from '@/components/Icon'
 
-const CH_MAP: Record<number, (typeof CHAPTERS)[number]> = {}
-CHAPTERS.forEach((c) => {
-  CH_MAP[c.id] = c
-})
-
 export function WrongView({ store }: { store: AppStore }) {
-  const st = store.state
+  const course = store.course
+  const cs = store.courseState
   const ui = store.ui
-  const active = activeWrongTerms(st)
-  const masteredW = masteredWrongTerms(st)
+  const active = activeWrongTerms(cs, course)
+  const masteredW = masteredWrongTerms(cs, course)
+  const chapterOf = (id: number) => course.chapters.find((c) => c.id === id)
 
   const wrongSortFn = (a: Term, b: Term) => {
-    const sa = st.termStats[a.id]
-    const sb = st.termStats[b.id]
+    const sa = cs.termStats[a.id]
+    const sb = cs.termStats[b.id]
     if (ui.wrongSort === 'recent') return (sb.lastWrongAt || 0) - (sa.lastWrongAt || 0)
     if ((sb.w || 0) !== (sa.w || 0)) return (sb.w || 0) - (sa.w || 0)
     return (sb.lastWrongAt || 0) - (sa.lastWrongAt || 0)
@@ -36,8 +33,8 @@ export function WrongView({ store }: { store: AppStore }) {
       byCh[t.ch] = (byCh[t.ch] || 0) + 1
     })
     const top = Object.entries(byCh).sort((a, b) => b[1] - a[1])[0]
-    const c = CH_MAP[Number(top[0])]
-    insight = `待巩固错题主要集中在第 ${c.id} 章 ${c.name}（${top[1]} 题）。连续答对 2 次或首次答对后，系统会自动将其移出错题库。`
+    const c = chapterOf(Number(top[0]))
+    insight = `待巩固错题主要集中在第 ${c ? c.id : top[0]} 章 ${c ? c.name : ''}（${top[1]} 题）。连续答对 2 次或首次答对后，系统会自动将其移出错题库。`
   } else if (masteredW.length) {
     insight = `待巩固错题为 0，你已攻克 ${masteredW.length} 道曾经答错的词条。`
   }
@@ -50,8 +47,8 @@ export function WrongView({ store }: { store: AppStore }) {
   ]
 
   const renderCard = (t: Term) => {
-    const s = st.termStats[t.id]
-    const ch = CH_MAP[t.ch]
+    const s = cs.termStats[t.id]
+    const ch = chapterOf(t.ch)
     const isMastered = !!s.mastered
     const streak = Math.min(s.streak || 0, 2)
     return (
@@ -61,7 +58,7 @@ export function WrongView({ store }: { store: AppStore }) {
           <Text className='wc-cn'>{t.cn}</Text>
           <View className='wc-meta'>
             <Text className='chap-tag'>
-              第 {ch.id} 章 · {ch.name}
+              第 {t.ch} 章{ch ? ` · ${ch.name}` : ''}
             </Text>
             <Text className={`wc-flag ${isMastered ? 'ok' : 'warn'}`}>
               {isMastered ? '已掌握' : '待巩固'}
@@ -108,7 +105,7 @@ export function WrongView({ store }: { store: AppStore }) {
       <View className='wrong-list'>
         {masteredW
           .slice()
-          .sort((a, b) => (st.termStats[b.id].lastAt || 0) - (st.termStats[a.id].lastAt || 0))
+          .sort((a, b) => (cs.termStats[b.id].lastAt || 0) - (cs.termStats[a.id].lastAt || 0))
           .map((t) => renderCard(t))}
       </View>
     ) : (
@@ -131,14 +128,14 @@ export function WrongView({ store }: { store: AppStore }) {
     listNode = chs.length ? (
       <View className='wrong-list'>
         {chs.map((chId) => {
-          const ch = CH_MAP[chId]
+          const ch = chapterOf(chId)
           const arr = groups[chId].slice().sort(wrongSortFn)
           return (
             <View key={chId}>
               <View className='group-head'>
                 <View className='group-dot' />
                 <Text>
-                  第 {ch.id} 章 {ch.name} · {arr.length} 题
+                  第 {chId} 章{ch ? ` ${ch.name}` : ''} · {arr.length} 题
                 </Text>
               </View>
               {arr.map((t) => renderCard(t))}
@@ -177,7 +174,7 @@ export function WrongView({ store }: { store: AppStore }) {
           <Text className='summary-label'>覆盖章节</Text>
           <Text className='summary-num'>
             {new Set(active.map((t) => t.ch)).size}
-            <Text className='summary-small'> / {CHAPTERS.length}</Text>
+            <Text className='summary-small'> / {course.chapters.length}</Text>
           </Text>
         </View>
       </View>

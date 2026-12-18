@@ -5,6 +5,7 @@ import { Icon } from '@/components/Icon'
 
 export function SettingsView({ store }: { store: AppStore }) {
   const st = store.state
+  const cs = store.courseState
   const cloud = store.cloudAvailable
   const saved = st.lastSavedAt ? fmtDateTime(st.lastSavedAt) : '尚未保存'
   const sizeKb = Math.max(1, Math.round(JSON.stringify(st).length / 1024))
@@ -108,7 +109,7 @@ export function SettingsView({ store }: { store: AppStore }) {
             <View className='sr-body'>
               <Text className='sr-title'>本机存档概况</Text>
               <Text className='sr-desc'>
-                约 {sizeKb} KB · 已答 {st.stats.answered} 题 · 历史 {st.history.length} 条
+                约 {sizeKb} KB · 已答 {cs.stats.answered} 题 · 历史 {cs.history.length} 条
               </Text>
             </View>
           </View>
