@@ -1,0 +1,65 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  provider:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: src/provider
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: src/provider/go.mod
+      - name: test
+        run: go test ./...
+      - name: vet
+        run: go vet ./...
+      - name: build
+        run: go build ./cmd/server
+
+  cli:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: src/cli
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions-rust-lang/setup-rust-toolchain@v1
+        with:
+          components: rustfmt, clippy
+      - name: format
+        run: cargo fmt --check
+      - name: test
+        run: cargo test --locked
+      - name: clippy
+        run: cargo clippy --locked -- -A warnings
+
+  lite:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: src/lite
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: src/lite/package-lock.json
+      - name: install
+        # 锁文件在 npmmirror 下生成，CI 改用 npmjs 拉取，避免依赖国内镜像的可达性
+        run: npm ci --registry=https://registry.npmjs.org --replace-registry-host=always
+      - name: typecheck
+        run: npm run typecheck
+      - name: build
+        run: npm run build:weapp

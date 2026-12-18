@@ -12,7 +12,8 @@
   "scripts": {
     "new": "taro new",
     "build:weapp": "taro build --type weapp",
-    "dev:weapp": "npm run build:weapp -- --watch"
+    "dev:weapp": "npm run build:weapp -- --watch",
+    "typecheck": "tsc --noEmit --skipLibCheck"
   },
   "browserslist": [
     "defaults and fully supports es6-module",
@@ -45,6 +46,7 @@
     "@types/react": "^18.0.0",
     "@types/webpack-env": "^1.13.6",
     "babel-preset-taro": "4.3.0",
+    "miniprogram-ci": "^2.1.31",
     "postcss": "^8.5.6",
     "react-refresh": "^0.14.0",
     "sass": "^1.75.0",
