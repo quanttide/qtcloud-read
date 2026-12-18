@@ -49,7 +49,7 @@ npm run build:h5     # H5 静态站产物到 dist/
 
 ## 发布（CI）
 
-`.github/workflows/deploy-lite.yml` 在推送 `lite/**` 形式的 tag（如 `lite/v0.1.0-alpha.2`）时执行：
+`.github/workflows/deploy-lite.yml` 在推送 `lite/**` 形式的 tag（如 `lite/v0.1.0-alpha.3`）时执行：
 
 1. Terraform 只应用 lite 站点资源（`manifests/terraform/lite.tf`：OSS 桶 `qtcloud-read-lite`、CDN `lite.read.cloud.quanttide.com`、私有回源、无扩展名路径改写、强制 HTTPS、DNS CNAME）；
 2. 构建 H5 静态站并上传 OSS（固定文件名产物统一 `Cache-Control: no-cache`），刷新 CDN；也可在 Actions 页面手动触发并指定小程序上传版本号；
